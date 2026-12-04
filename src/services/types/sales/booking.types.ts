@@ -89,6 +89,8 @@ export interface CharterRequest extends Record<string, unknown> {
 export interface FlightPassengerRow extends Record<string, unknown> {
   id: number
   pnr: string
+  /** e-ticket number, null until ticketed */
+  ticket_number?: string | null
   last_name: string
   first_name: string
   type: string

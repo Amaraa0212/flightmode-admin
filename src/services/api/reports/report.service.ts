@@ -316,6 +316,7 @@ type ApiSegmentRow = {
   flight_id: number
   cabin_class: string
   seat_number: string | null
+  ticket_number?: string | null
   status: string
   ssr_codes?: string[]
   flight?: {
@@ -342,6 +343,7 @@ type ApiSegmentRow = {
 const toPassengerRow = (s: ApiSegmentRow): FlightPassengerRow => ({
   id: s.id,
   pnr: s.passenger?.pnr ?? '',
+  ticket_number: s.ticket_number ?? null,
   last_name: s.passenger?.last_name ?? '',
   first_name: s.passenger?.first_name ?? '',
   type: s.passenger?.type ?? 'ADT',
