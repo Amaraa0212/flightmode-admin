@@ -227,6 +227,8 @@ type ApiSegment = {
   flight_id: number
   cabin_class: string
   seat_number: string | null
+  /** e-ticket number (13 digits), null until ticketed */
+  ticket_number?: string | null
   status: string
   ssr_codes?: string[]
   baggage?: { pieces: number; weight_kg: number | string }[]
@@ -345,6 +347,7 @@ export const flightPassengerService = {
       .map((s): FlightPassengerRow => ({
         id: s.id,
         pnr: s.passenger?.pnr ?? '',
+        ticket_number: s.ticket_number ?? null,
         last_name: s.passenger?.last_name ?? '',
         first_name: s.passenger?.first_name ?? '',
         type: s.passenger?.type ?? 'ADT',
@@ -467,7 +470,12 @@ export const flightPassengerService = {
           ? 'You do not have permission for this.'
           : 'PNL is not available'
       )
-    return ok(await res.text())
+    // the API names the file: PNL MR950 12Dec26 0800 UBN-PQC.txt
+    const filename =
+      /filename="?([^";]+)"?/.exec(
+        res.headers.get('Content-Disposition') ?? ''
+      )?.[1] ?? `PNL-${flightId}.txt`
+    return ok({ text: await res.text(), filename })
   },
 
   /** PNL report: flown / no-show / go-show / offloaded against the name list */

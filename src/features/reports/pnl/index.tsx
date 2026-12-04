@@ -2,8 +2,10 @@ import { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { getRouteApi } from '@tanstack/react-router'
 import { flightPassengerService } from '@/services'
+import { saveBlob } from '@/services/api/shared/client'
 import {
   Copy,
+  Download,
   FileSpreadsheet,
   Loader2,
   MousePointerClick,
@@ -25,11 +27,12 @@ export function PnlReport() {
   const navigate = route.useNavigate()
   const [downloading, setDownloading] = useState(false)
 
-  const { data: telex } = useQuery({
+  const { data: pnl } = useQuery({
     queryKey: ['admin-pnl', flight],
     queryFn: async () => (await flightPassengerService.pnl(flight!)).body,
     enabled: !!flight && view === 'telex',
   })
+  const telex = pnl?.text
   const report = useQuery({
     queryKey: ['admin-pnl-reconciliation', flight],
     queryFn: async () =>
@@ -111,6 +114,24 @@ export function PnlReport() {
                 >
                   <Copy className='size-4' />
                   Copy
+                </Button>
+                <Button
+                  variant='outline'
+                  size='sm'
+                  className='gap-2'
+                  disabled={!pnl}
+                  onClick={() =>
+                    pnl &&
+                    saveBlob(
+                      new Blob([pnl.text], {
+                        type: 'text/plain;charset=utf-8',
+                      }),
+                      pnl.filename
+                    )
+                  }
+                >
+                  <Download className='size-4' />
+                  .txt
                 </Button>
                 <Button
                   size='sm'

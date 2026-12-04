@@ -38,7 +38,7 @@ export function FlightPassengersTable({
         <Input
           value={query}
           onChange={(e) => setQuery(e.target.value)}
-          placeholder='Search PNR, name, document or seat'
+          placeholder='Search name, document or e-ticket'
           className='h-9'
         />
       )}
@@ -51,6 +51,7 @@ export function FlightPassengersTable({
               <TableRow>
                 <TableHead>№</TableHead>
                 <TableHead>PNR</TableHead>
+                <TableHead>ETKT</TableHead>
                 <TableHead>Name</TableHead>
                 <TableHead>Type</TableHead>
                 <TableHead>Seat</TableHead>
@@ -67,6 +68,9 @@ export function FlightPassengersTable({
                   <TableCell className='font-mono text-xs'>{i + 1}</TableCell>
                   <TableCell className='text-brand font-mono text-xs'>
                     {p.pnr}
+                  </TableCell>
+                  <TableCell className='font-mono text-xs text-nowrap'>
+                    {p.ticket_number ?? '-'}
                   </TableCell>
                   <TableCell className='font-medium text-nowrap'>
                     {p.last_name}/{p.first_name}
@@ -95,7 +99,7 @@ export function FlightPassengersTable({
               {!rows.length && (
                 <TableRow>
                   <TableCell
-                    colSpan={10}
+                    colSpan={11}
                     className='text-muted-foreground h-20 text-center'
                   >
                     No passengers

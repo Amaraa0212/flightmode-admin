@@ -13,7 +13,7 @@ import { pageConfig } from './components/config'
 
 const route = getRouteApi('/_authenticated/access/users/')
 
-/** Organisation fields an agency administrator does not choose — the API puts new users in their agency */
+/** Organisation fields an agency / airport administrator does not choose — the API puts new users in their agency / station */
 const ORG_FIELDS = ['airline_id', 'airport_id', 'agency_id']
 
 export function Users() {
@@ -21,6 +21,7 @@ export function Users() {
   const navigate = route.useNavigate()
   const user = useAuthStore((s) => s.auth.user)
   const isAgency = user?.role?.scope === 'agency'
+  const isAirport = user?.role?.scope === 'airport'
   const queryClient = useQueryClient()
   // Google Authenticator reset (lost phone) — system administrators only
   const [resetting, setResetting] = useState<User | null>(null)
@@ -35,11 +36,13 @@ export function Users() {
   })
 
   const config = useMemo(() => {
-    if (!isAgency || !pageConfig.form) return pageConfig
+    if ((!isAgency && !isAirport) || !pageConfig.form) return pageConfig
     return {
       ...pageConfig,
-      title: 'Агентууд',
-      description: `${user?.agency?.name ?? 'Agency'} — ticketing agents and administrators`,
+      title: isAirport ? 'Station users' : 'Агентууд',
+      description: isAirport
+        ? `${user?.airport?.iata_code ?? 'Station'} — check-in, gate agents and administrators`
+        : `${user?.agency?.name ?? 'Agency'} — ticketing agents and administrators`,
       filters: pageConfig.filters?.filter((f) => f.columnId !== 'scope'),
       form: {
         ...pageConfig.form,
@@ -50,7 +53,7 @@ export function Users() {
         empty: { ...pageConfig.form.empty, role_id: '' },
       },
     }
-  }, [isAgency, user?.agency?.name])
+  }, [isAgency, isAirport, user?.agency?.name, user?.airport?.iata_code])
 
   return (
     <>
