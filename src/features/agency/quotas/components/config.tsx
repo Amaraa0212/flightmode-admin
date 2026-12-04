@@ -6,16 +6,24 @@ import { AirportTime } from '@/components/airport-time'
 import { originOf } from '@/lib/airport-zones'
 
 export const pageConfig: Omit<ResourcePageProps<AgencyQuota, Record<string, never>>, 'search' | 'navigate'> = {
-  title: 'Миний квот',
-  description: 'Agency-д олгосон суудлын квот — нислэг, зарагдсан / hold / үлдсэн суудал, TKT deadline',
+  title: 'My quotas',
+  description: 'Seat quotas given to your agency — flight, sold / held / left seats, ticketing deadline',
   queryKey: 'agency-quotas',
   list: agencyPortalService.quotas,
-  searchPlaceholder: 'Нислэгийн дугаар эсвэл чиглэлээр хайх (OM225, PEK)',
+  searchPlaceholder: 'Search flight number or route (OM225, PEK)',
   filters: [
     {
       columnId: 'status',
       title: 'Period',
-      options: [{ label: 'Past (3 months)', value: 'past' }],
+      options: [{ label: 'Departed (last 3 months)', value: 'past' }],
+    },
+    {
+      columnId: 'sort',
+      title: 'Sort',
+      options: [
+        { label: 'Departure: earliest first', value: 'asc' },
+        { label: 'Departure: latest first', value: 'desc' },
+      ],
     },
   ],
   exportFileName: 'agency-quotas.xlsx',
@@ -43,16 +51,16 @@ export const pageConfig: Omit<ResourcePageProps<AgencyQuota, Record<string, neve
     )),
     col<AgencyQuota>('cabins', 'Cabins', (r) => mono(r.cabins || '-')),
     // held seats count against the quota too — show them, or sold + left does not add up
-    col<AgencyQuota>('seats', 'Суудал', (r) => (
+    col<AgencyQuota>('seats', 'Seats', (r) => (
       <span className='font-mono text-xs whitespace-nowrap' title={r.cabin_usage || undefined}>
-        <b>{r.used}</b> зарагдсан
+        <b>{r.used}</b> sold
         {r.held > 0 && <span className='text-amber-600 dark:text-amber-400'> · {r.held} hold</span>}
         {' · '}
-        <b>{r.remaining}</b> үлдсэн
+        <b>{r.remaining}</b> left
         <span className='text-muted-foreground'> / {r.seats || '∞'}</span>
         {/* infants the aircraft can still take (they need no seat) */}
         {r.infants_left !== null && r.infants_left !== undefined && (
-          <span className={r.infants_left === 0 ? 'text-destructive' : 'text-muted-foreground'}> · INF {r.infants_left} үлдсэн</span>
+          <span className={r.infants_left === 0 ? 'text-destructive' : 'text-muted-foreground'}> · INF {r.infants_left} left</span>
         )}
       </span>
     )),
@@ -60,7 +68,7 @@ export const pageConfig: Omit<ResourcePageProps<AgencyQuota, Record<string, neve
       <span className={r.is_open_for_names ? '' : 'text-rose-500'}>
         {r.names_deadline_at ? dateTime(r.names_deadline_at) : '-'}
         {!r.is_open_for_names && (
-          <span className='ms-1 text-xs'>{r.checkin_started ? '(check-in нээгдсэн)' : '(closed)'}</span>
+          <span className='ms-1 text-xs'>{r.checkin_started ? '(check-in open)' : '(closed)'}</span>
         )}
       </span>
     )),

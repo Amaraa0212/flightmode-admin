@@ -22,16 +22,16 @@ import {
 } from '@/components/ui/select'
 
 const schema = z.object({
-  last_name: latinName('Овог оруулна уу'),
-  first_name: latinName('Нэр оруулна уу'),
+  last_name: latinName('Enter the last name'),
+  first_name: latinName('Enter the first name'),
   gender: z.enum(['M', 'F']),
   date_of_birth: z.string(),
-  nationality: z.string().trim().max(3).regex(/^[A-Za-z]*$/, 'Латин үсгээр (MN)'),
-  document_number: z.string().trim().regex(/^[A-Za-z0-9]*$/, 'Зөвхөн латин үсэг, тоо'),
-  document_issuing_country: z.string().trim().max(3).regex(/^[A-Za-z]*$/, 'Латин үсгээр (MN)'),
+  nationality: z.string().trim().max(3).regex(/^[A-Za-z]*$/, 'Latin letters (MN)'),
+  document_number: z.string().trim().regex(/^[A-Za-z0-9]*$/, 'Latin letters and digits only'),
+  document_issuing_country: z.string().trim().max(3).regex(/^[A-Za-z]*$/, 'Latin letters (MN)'),
   document_expires_at: z.string(),
   phone: z.string(),
-  email: z.union([z.literal(''), z.email('И-мэйл буруу')]),
+  email: z.union([z.literal(''), z.email('Invalid email')]),
   ssr_codes: z.array(z.string()),
   infant: infant.nullable(),
 })
@@ -110,11 +110,11 @@ export function EditPassengerDialog({
     <BaseDialog
       open
       onOpenChange={(open) => !open && onClose()}
-      title='Зорчигч засах'
-      description='Нэр, паспорт, холбоо барих мэдээлэл, нярай нэмэх / хасах. Check-in хийсэн зорчигчийг засах боломжгүй.'
+      title='Edit passenger'
+      description='Name, passport, contact details, add / remove an infant. A checked-in passenger cannot be edited.'
       maxWidth='2xl'
       submitButton={{
-        text: 'Хадгалах',
+        text: 'Save',
         onClick: form.handleSubmit((v) => save.mutate(v)),
         loading: save.isPending,
         disabled: !data,
@@ -127,52 +127,52 @@ export function EditPassengerDialog({
       ) : (
         <div className='grid gap-4'>
           <div className='grid gap-4 sm:grid-cols-2'>
-            <Field label='Овог *' error={errors.last_name?.message}>
+            <Field label='Last name *' error={errors.last_name?.message}>
               <Input className='h-10 uppercase' {...form.register('last_name')} />
             </Field>
-            <Field label='Нэр *' error={errors.first_name?.message}>
+            <Field label='First name *' error={errors.first_name?.message}>
               <Input className='h-10 uppercase' {...form.register('first_name')} />
             </Field>
           </div>
           <div className='grid gap-4 sm:grid-cols-3'>
-            <Field label='Хүйс'>
+            <Field label='Gender'>
               <Select value={form.watch('gender')} onValueChange={(v) => form.setValue('gender', v as 'M' | 'F')}>
                 <SelectTrigger className='h-10 w-full'>
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value='M'>Эрэгтэй (M)</SelectItem>
-                  <SelectItem value='F'>Эмэгтэй (F)</SelectItem>
+                  <SelectItem value='M'>Male (M)</SelectItem>
+                  <SelectItem value='F'>Female (F)</SelectItem>
                 </SelectContent>
               </Select>
             </Field>
-            <Field label='Төрсөн огноо'>
+            <Field label='Date of birth'>
               <Input className='h-10' type='date' {...form.register('date_of_birth')} />
             </Field>
-            <Field label='Иргэншил' error={errors.nationality?.message}>
+            <Field label='Nationality' error={errors.nationality?.message}>
               <Input className='h-10 uppercase' maxLength={3} {...form.register('nationality')} />
             </Field>
           </div>
           <div className='grid gap-4 sm:grid-cols-3'>
-            <Field label='Паспортын дугаар' error={errors.document_number?.message}>
+            <Field label='Passport number' error={errors.document_number?.message}>
               <Input className='h-10 font-mono uppercase' {...form.register('document_number')} />
             </Field>
-            <Field label='Олгосон улс' error={errors.document_issuing_country?.message}>
+            <Field label='Issuing country' error={errors.document_issuing_country?.message}>
               <CountrySelect
                 value={form.watch('document_issuing_country')}
                 invalid={!!errors.document_issuing_country}
                 onChange={(code) => form.setValue('document_issuing_country', code, { shouldValidate: true, shouldDirty: true })}
               />
             </Field>
-            <Field label='Паспорт дуусах'>
+            <Field label='Passport expiry'>
               <Input className='h-10' type='date' {...form.register('document_expires_at')} />
             </Field>
           </div>
           <div className='grid gap-4 sm:grid-cols-2'>
-            <Field label='Утас'>
+            <Field label='Phone'>
               <Input className='h-10' {...form.register('phone')} />
             </Field>
-            <Field label='И-мэйл' error={errors.email?.message}>
+            <Field label='Email' error={errors.email?.message}>
               <Input className='h-10' type='email' {...form.register('email')} />
             </Field>
           </div>
@@ -190,7 +190,7 @@ export function EditPassengerDialog({
             <div className='flex justify-end border-t pt-3'>
               <Button type='button' variant='outline' size='sm' className='gap-1.5' onClick={() => setAdding(true)}>
                 <UserPlus className='size-4' />
-                PNR {booking.pnr}-д зорчигч нэмэх
+                Add passengers to PNR {booking.pnr}
               </Button>
             </div>
           )}

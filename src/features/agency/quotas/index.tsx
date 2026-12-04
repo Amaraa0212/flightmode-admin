@@ -37,19 +37,19 @@ export function AgencyQuotas() {
               disabled={!row.is_open_for_names || (row.remaining < 1 && !row.is_waitlist)}
               title={
                 row.checkin_started
-                  ? 'Check-in нээгдсэн тул зорчигч нэмэх боломжгүй'
+                  ? 'Check-in is open: passengers can no longer be added'
                   : !row.is_open_for_names
-                  ? 'TKT deadline дууссан'
+                  ? 'TKT deadline passed'
                   : row.remaining < 1
                     ? row.is_waitlist
-                      ? 'Квот дүүрсэн — хүлээлгийн жагсаалтад (WL) нэмнэ'
-                      : 'Квот дүүрсэн'
+                      ? 'Quota full — added to the waitlist (WL)'
+                      : 'Quota full'
                     : 'Add passengers'
               }
               onClick={() => setBooking(row)}
             >
               <UserPlus className='size-3.5' />
-              Зорчигч нэмэх
+              Add passengers
             </Button>
             {/* rights the airline gave the agency (Agents permission) */}
             {row.rights?.import_passengers && (
@@ -60,10 +60,10 @@ export function AgencyQuotas() {
                 disabled={!row.is_open_for_names}
                 title={
                   row.is_open_for_names
-                    ? 'Excel-ээр зорчигч оруулах'
+                    ? 'Import passengers from Excel'
                     : row.checkin_started
-                      ? 'Check-in нээгдсэн'
-                      : 'TKT deadline дууссан'
+                      ? 'Check-in open'
+                      : 'TKT deadline passed'
                 }
                 onClick={() => setImporting(row)}
               >
@@ -77,11 +77,11 @@ export function AgencyQuotas() {
                 variant='outline'
                 className='h-7 gap-1 px-2 text-xs'
                 disabled={!row.seats_open}
-                title={row.seats_open ? 'Зорчигчдод суудал захиалах' : 'Check-in эхэлсэн'}
+                title={row.seats_open ? 'Reserve seats for passengers' : 'Check-in started'}
                 onClick={() => setSeating(row)}
               >
                 <Armchair className='size-3.5' />
-                Суудал
+                Seats
               </Button>
             )}
             <Button size='sm' variant='secondary' className='h-7 gap-1 px-2 text-xs' onClick={() => setOpen(row)}>

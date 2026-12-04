@@ -21,10 +21,10 @@ export interface TransactionRow {
 }
 
 const TYPE_LABEL: Record<TransactionRow['type'], string> = {
-  topup: 'Цэнэглэлт',
-  ticket: 'Тийз',
-  refund: 'Буцаалт',
-  adjustment: 'Тохируулга',
+  topup: 'Top-up',
+  ticket: 'Ticket',
+  refund: 'Refund',
+  adjustment: 'Adjustment',
 }
 
 export const formatMoney = (
@@ -58,11 +58,11 @@ export function TransactionsTable({
     <Table>
       <TableHeader>
         <TableRow>
-          <TableHead>Огноо</TableHead>
-          <TableHead>Төрөл</TableHead>
-          <TableHead>Тайлбар</TableHead>
-          <TableHead className='text-end'>Дүн</TableHead>
-          <TableHead className='text-end'>Үлдэгдэл</TableHead>
+          <TableHead>Date</TableHead>
+          <TableHead>Type</TableHead>
+          <TableHead>Description</TableHead>
+          <TableHead className='text-end'>Amount</TableHead>
+          <TableHead className='text-end'>Balance</TableHead>
         </TableRow>
       </TableHeader>
       <TableBody>
@@ -103,7 +103,7 @@ export function TransactionsTable({
               colSpan={5}
               className='text-muted-foreground h-20 text-center'
             >
-              {isLoading ? 'Ачаалж байна…' : 'Гүйлгээ алга'}
+              {isLoading ? 'Loading…' : 'No transactions'}
             </TableCell>
           </TableRow>
         )}

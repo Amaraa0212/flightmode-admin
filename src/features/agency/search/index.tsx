@@ -72,13 +72,13 @@ export function AgencySearch() {
   return (
     <Main className='flex flex-1 flex-col gap-4 sm:gap-6'>
       <PageHeader
-        title='Нислэг хайх'
-        description='Огноогоо сонгоод танай агентлагт олгосон нислэгүүдээс суудал hold хийнэ. Нэрсийг дараа нь “Hold-ууд” хэсгээс оруулна.'
+        title='Search flights'
+        description='Pick a date and hold seats on the flights given to your agency. Enter the names later under “Holds”.'
         actions={
           <Button asChild size='sm' variant='outline' className='h-8 gap-2'>
             <Link to='/agency/holds'>
               <Timer className='size-4' />
-              Hold-ууд
+              Holds
             </Link>
           </Button>
         }
@@ -91,14 +91,14 @@ export function AgencySearch() {
           size='icon'
           variant='outline'
           className='size-8'
-          aria-label='Өмнөх өдөр'
+          aria-label='Previous day'
           onClick={() => setDate(shift(date, -1))}
         >
           <ChevronLeft className='size-4' />
         </Button>
         <Input
           type='date'
-          aria-label='Нислэгийн огноо'
+          aria-label='Flight date'
           className='w-44'
           value={date}
           onChange={(e) => e.target.value && setDate(e.target.value)}
@@ -107,13 +107,13 @@ export function AgencySearch() {
           size='icon'
           variant='outline'
           className='size-8'
-          aria-label='Дараагийн өдөр'
+          aria-label='Next day'
           onClick={() => setDate(shift(date, 1))}
         >
           <ChevronRight className='size-4' />
         </Button>
         <span className='text-muted-foreground ms-2 text-sm'>
-          {query.isLoading ? 'Хайж байна…' : `${flights.length} нислэг`}
+          {query.isLoading ? 'Searching…' : `${flights.length} flight(s)`}
         </span>
       </div>
 
@@ -130,7 +130,7 @@ export function AgencySearch() {
       {!query.isLoading && !flights.length && (
         <div className='fm-panel text-muted-foreground flex flex-col items-center gap-2 px-4 py-16 text-center text-sm'>
           <Plane className='size-6' />
-          Энэ өдөр танай агентлагт олгосон нислэг алга
+          No flights given to your agency on this day
         </div>
       )}
 
@@ -171,7 +171,7 @@ function FlightCard({
           </p>
           <p className='text-muted-foreground text-xs'>
             {f.departure_local} → {f.arrival_local?.slice(11)}
-            {f.return_flight && ` · буцах ${f.return_flight}`}
+            {f.return_flight && ` · return ${f.return_flight}`}
           </p>
           <div className='mt-1'>
             <ScheduleChangeBadge quotaId={f.id} changes={f.schedule_changes} />
@@ -180,7 +180,7 @@ function FlightCard({
         <div className='text-end'>
           <p className='font-mono text-2xl font-semibold'>{f.remaining}</p>
           <p className='text-muted-foreground text-xs'>
-            үлдсэн / {f.seats || '∞'} · hold {f.held}
+            left / {f.seats || '∞'} · held {f.held}
           </p>
         </div>
       </div>
@@ -235,7 +235,7 @@ function FlightCard({
           }
         >
           TKT deadline: {formatDateTime(f.names_deadline_at)}
-          {closed && ' (хаагдсан)'}
+          {closed && ' (closed)'}
         </span>
         <div className='flex gap-2'>
           <Button
@@ -245,13 +245,13 @@ function FlightCard({
             disabled={closed || (full && !f.is_waitlist)}
             title={
               full && f.is_waitlist
-                ? 'Квот дүүрсэн — хүлээлгийн жагсаалтад (WL) нэмнэ'
+                ? 'Quota full — added to the waitlist (WL)'
                 : undefined
             }
             onClick={onBook}
           >
             <UserPlus className='size-4' />
-            Шууд нэр оруулах
+            Enter names now
           </Button>
           <Button
             size='sm'
@@ -260,7 +260,7 @@ function FlightCard({
             onClick={onHold}
           >
             <Timer className='size-4' />
-            Hold хийх
+            Hold seats
           </Button>
         </div>
       </div>

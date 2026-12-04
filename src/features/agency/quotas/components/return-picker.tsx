@@ -58,10 +58,10 @@ export function ReturnPicker({
           disabled={!options.length}
           onCheckedChange={(on) => onChange(on === true ? options[0].id : null)}
         />
-        RT — буцах нислэгт ч мөн оруулах
+        RT — book the return flight too
         {!isLoading && !options.length && (
           <span className='text-muted-foreground text-xs font-normal'>
-            (буцах квот алга)
+            (no return quota)
           </span>
         )}
       </label>
@@ -74,7 +74,7 @@ export function ReturnPicker({
               role='combobox'
               className='h-10 w-full justify-between font-normal'
             >
-              {chosen ? <OptionLabel option={chosen} /> : 'Буцах нислэг сонгох'}
+              {chosen ? <OptionLabel option={chosen} /> : 'Select return flight'}
               <ChevronsUpDown className='ms-2 size-4 shrink-0 opacity-50' />
             </Button>
           </PopoverTrigger>
@@ -83,9 +83,9 @@ export function ReturnPicker({
             align='start'
           >
             <Command>
-              <CommandInput placeholder='Нислэг, чиглэл, огноо, airline-аар хайх…' />
+              <CommandInput placeholder='Search flight, route, date or airline…' />
               <CommandList>
-                <CommandEmpty>Олдсонгүй.</CommandEmpty>
+                <CommandEmpty>Nothing found.</CommandEmpty>
                 <CommandGroup>
                   {options.map((o) => (
                     <CommandItem
@@ -114,8 +114,8 @@ export function ReturnPicker({
       )}
       {value !== null && options.find((o) => o.id === value)?.interline && (
         <p className='text-muted-foreground text-xs'>
-          Өөр airline-ий нислэг: airline тус бүрд тусдаа PNR үүсч, хоорондоо
-          холбогдоно. Charter тул данснаас хасахгүй, тийз шууд бичигдэнэ.
+          Another airline's flight: each airline gets its own PNR, linked to each
+          other. Charter: nothing is charged, tickets are issued at once.
         </p>
       )}
     </div>

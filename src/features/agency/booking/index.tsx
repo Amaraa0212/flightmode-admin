@@ -58,14 +58,14 @@ const CABIN: Record<string, string> = { F: 'First', C: 'Business', W: 'Premium',
 const MONTHS = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC']
 
 const STEPS = [
-  { n: 2, title: 'Хайлт' },
-  { n: 3, title: 'Нислэг' },
-  { n: 4, title: 'Анги, тариф' },
-  { n: 5, title: 'Зорчигч' },
-  { n: 6, title: 'Үнэ шалгах' },
+  { n: 2, title: 'Search' },
+  { n: 3, title: 'Flight' },
+  { n: 4, title: 'Class & fare' },
+  { n: 5, title: 'Passengers' },
+  { n: 6, title: 'Price check' },
   { n: 7, title: 'PNR' },
-  { n: 8, title: 'Тийз' },
-  { n: 9, title: 'Баталгаа' },
+  { n: 8, title: 'Ticketing' },
+  { n: 9, title: 'Confirmation' },
 ]
 
 const today = () => new Date().toISOString().slice(0, 10)
@@ -213,12 +213,12 @@ export function AgencyBooking() {
   return (
     <Main className='flex flex-1 flex-col gap-4 sm:gap-6'>
       <PageHeader
-        title='Шинэ захиалга'
-        description='Алхам бүрээр хөтлөгдөнө: хайлт → сонголт → зорчигч → үнэ → PNR → тийз → баталгаажуулалт.'
+        title='New booking'
+        description='Step by step: search → select → passengers → price → PNR → ticket → confirmation.'
         actions={
           step > 2 && (
             <Button size='sm' variant='outline' className='h-8' onClick={reset}>
-              Шинээр эхлэх
+              Start over
             </Button>
           )
         }
@@ -259,13 +259,13 @@ export function AgencyBooking() {
       {step === 5 && flight && (
         <StepCard
           n={5}
-          title='Зорчигч нэмэх'
-          subtitle='Паспортын дугаараар хайвал өмнө нь захиалсан зорчигчийн мэдээлэл автоматаар бөглөгдөнө.'
+          title='Add passengers'
+          subtitle='Search by passport number to fill in a passenger booked before.'
           hints={[
-            'Профайлаас автоматаар бөглөх (паспортоор)',
-            'Нэр, төрсөн огноо, паспорт, иргэншил шалгана',
-            'Олон улсын нислэгт паспорт 6+ сар хүчинтэй байх',
-            'Нялх хүүхэд том хүнтэй хамт зорчино',
+            'Fill in from a profile (by passport)',
+            'Name, date of birth, passport and nationality are checked',
+            'International flights: passport valid for 6+ months',
+            'An infant travels with an adult',
           ]}
         >
           <form
@@ -291,15 +291,15 @@ export function AgencyBooking() {
               disabled={pax >= seatsLeft(flight, cabin, fare)}
               onClick={() => rows.append(blank(cabin))}
             >
-              + Зорчигч нэмэх
+              + Add passenger
             </Button>
             <fieldset className='rounded-xl border p-4'>
-              <legend className='px-1 text-sm font-semibold'>Холбоо барих</legend>
+              <legend className='px-1 text-sm font-semibold'>Contact</legend>
               <div className='grid gap-4 sm:grid-cols-2'>
-                <Field label='Утас *' error={form.formState.errors.contact_phone?.message}>
+                <Field label='Phone *' error={form.formState.errors.contact_phone?.message}>
                   <Input className='h-10' placeholder='+976 9911 2233' {...form.register('contact_phone')} />
                 </Field>
-                <Field label='И-мэйл' error={form.formState.errors.contact_email?.message}>
+                <Field label='Email' error={form.formState.errors.contact_email?.message}>
                   <Input className='h-10' type='email' placeholder='name@example.mn' {...form.register('contact_email')} />
                 </Field>
               </div>
@@ -307,7 +307,7 @@ export function AgencyBooking() {
           </form>
           <NavRow onBack={() => setStep(4)}>
             <Button type='submit' form='agency-wizard-pax' className='gap-1.5'>
-              Үнэ шалгах
+              Price check
               <ArrowRight className='size-4' />
             </Button>
           </NavRow>
@@ -355,16 +355,16 @@ const seatsLeft = (flight: AgencyFlight, cabin: string, fare: AgencyFare | null)
 /** Published fare rules shown on the fare: advance purchase, stay, ticket time limit */
 function FareRules({ rules }: { rules: NonNullable<AgencyFare['rules']> }) {
   const parts = [
-    rules.advance_booking_days ? `${rules.advance_booking_days}+ хоногийн өмнө` : null,
+    rules.advance_booking_days ? `${rules.advance_booking_days}+ days ahead` : null,
     rules.min_stay_days || rules.max_stay_days
-      ? `байх ${rules.min_stay_days ?? 0}–${rules.max_stay_days ?? '∞'} хоног`
+      ? `stay ${rules.min_stay_days ?? 0}–${rules.max_stay_days ?? '∞'} days`
       : null,
-    rules.ticket_time_limit_hours ? `TL ${rules.ticket_time_limit_hours}ц` : null,
+    rules.ticket_time_limit_hours ? `TL ${rules.ticket_time_limit_hours}h` : null,
   ].filter(Boolean)
   if (!parts.length && !rules.rule) return null
   return (
     <span className='text-[10px] opacity-75' title={rules.rule ?? undefined}>
-      {parts.join(' · ') || 'дүрэм'}
+      {parts.join(' · ') || 'rules'}
     </span>
   )
 }
@@ -375,7 +375,7 @@ function NavRow({ onBack, children }: { onBack?: () => void; children: React.Rea
       {onBack ? (
         <Button type='button' variant='outline' className='gap-1.5' onClick={onBack}>
           <ArrowLeft className='size-4' />
-          Буцах
+          Back
         </Button>
       ) : (
         <span />
@@ -410,7 +410,7 @@ function SearchStep({
 
   const runCommand = () => {
     const parsed = parseCommand(command)
-    if (!parsed) return toast.error('Командыг ингэж бичнэ: UBNICN25DEC эсвэл UBNICN25DEC/2')
+    if (!parsed) return toast.error('Write the command as UBNICN25DEC or UBNICN25DEC/2')
     onSearch({ ...criteria, ...parsed })
   }
 
@@ -439,16 +439,16 @@ function SearchStep({
     <>
       <StepCard
         n={2}
-        title='Нислэг хайх'
-        subtitle='Хамгийн тохиромжтой нислэгийг секундэд олно.'
-        hints={['Форм эсвэл команд (UBNICN25DEC) ашиглах', 'Чиглэл, анги, зорчигчийн тоогоор шүүх', 'Сүүлийн хайлтууд хадгалагдана']}
+        title='Search flights'
+        subtitle='Find the right flight in seconds.'
+        hints={['Use the form or a command (UBNICN25DEC)', 'Filter by route, class and number of passengers', 'Recent searches are kept']}
       >
         <div className='flex gap-1 border-b'>
           {(
             [
-              ['form', 'Нислэг хайх'],
-              ['command', 'Команд'],
-              ['recent', 'Сүүлийн'],
+              ['form', 'Search flights'],
+              ['command', 'Command'],
+              ['recent', 'Recent'],
             ] as const
           ).map(([k, label]) => (
             <button
@@ -473,7 +473,7 @@ function SearchStep({
               onSearch(criteria)
             }}
           >
-            <Field label='Хаанаас'>
+            <Field label='From'>
               <Input
                 className='h-10 font-mono uppercase'
                 maxLength={3}
@@ -482,7 +482,7 @@ function SearchStep({
                 onChange={(e) => set({ from: e.target.value.toUpperCase() })}
               />
             </Field>
-            <Field label='Хаашаа'>
+            <Field label='To'>
               <Input
                 className='h-10 font-mono uppercase'
                 maxLength={3}
@@ -491,10 +491,10 @@ function SearchStep({
                 onChange={(e) => set({ to: e.target.value.toUpperCase() })}
               />
             </Field>
-            <Field label='Огноо'>
+            <Field label='Date'>
               <Input className='h-10' type='date' value={criteria.date} onChange={(e) => e.target.value && set({ date: e.target.value })} />
             </Field>
-            <Field label='Зорчигч'>
+            <Field label='Passengers'>
               <Input
                 className='h-10'
                 type='number'
@@ -504,7 +504,7 @@ function SearchStep({
                 onChange={(e) => set({ pax: Math.max(1, Math.min(9, Number(e.target.value) || 1)) })}
               />
             </Field>
-            <Field label='Анги'>
+            <Field label='Class'>
               <select
                 className='border-input bg-background h-10 rounded-md border px-3 text-sm'
                 value={criteria.cabin}
@@ -519,7 +519,7 @@ function SearchStep({
             </Field>
             <Button type='submit' className='h-10 gap-1.5 self-end'>
               <Search className='size-4' />
-              Хайх
+              Search
             </Button>
           </form>
         )}
@@ -537,12 +537,12 @@ function SearchStep({
               />
               <Button className='h-11 gap-1.5' onClick={runCommand}>
                 <Search className='size-4' />
-                Хайх
+                Search
               </Button>
             </div>
             <p className='text-muted-foreground text-xs'>
-              <b className='font-mono'>UBN</b> хаанаас · <b className='font-mono'>ICN</b> хаашаа ·{' '}
-              <b className='font-mono'>25DEC</b> огноо · <b className='font-mono'>/2</b> зорчигчийн тоо (заавал биш)
+              <b className='font-mono'>UBN</b> from · <b className='font-mono'>ICN</b> to ·{' '}
+              <b className='font-mono'>25DEC</b> date · <b className='font-mono'>/2</b> passengers (optional)
             </p>
           </div>
         )}
@@ -560,7 +560,7 @@ function SearchStep({
                 {r.from || '***'} → {r.to || '***'} · {r.date} · {r.pax} pax · {r.cabin}
               </Button>
             ))}
-            {!recent.length && <p className='text-muted-foreground text-sm'>Сүүлийн хайлт алга.</p>}
+            {!recent.length && <p className='text-muted-foreground text-sm'>No recent searches.</p>}
           </div>
         )}
       </StepCard>
@@ -568,33 +568,33 @@ function SearchStep({
       {showResults && (
         <StepCard
           n={3}
-          title='Нислэг сонгох'
+          title='Select a flight'
           subtitle={
             <span className='font-mono'>
-              {criteria.from || 'Бүх'} → {criteria.to || 'Бүх'} · {criteria.date} · {criteria.pax} зорчигч ·{' '}
+              {criteria.from || 'Any'} → {criteria.to || 'Any'} · {criteria.date} · {criteria.pax} passenger(s) ·{' '}
               {CABIN[criteria.cabin]}
             </span>
           }
           actions={
             <div className='flex items-center gap-1.5'>
-              <Button size='icon' variant='outline' className='size-8' aria-label='Өмнөх өдөр' onClick={() => set({ date: shift(criteria.date, -1) })}>
+              <Button size='icon' variant='outline' className='size-8' aria-label='Previous day' onClick={() => set({ date: shift(criteria.date, -1) })}>
                 <ChevronLeft className='size-4' />
               </Button>
-              <Button size='icon' variant='outline' className='size-8' aria-label='Дараагийн өдөр' onClick={() => set({ date: shift(criteria.date, 1) })}>
+              <Button size='icon' variant='outline' className='size-8' aria-label='Next day' onClick={() => set({ date: shift(criteria.date, 1) })}>
                 <ChevronRight className='size-4' />
               </Button>
               <select
-                aria-label='Эрэмбэ'
+                aria-label='Sort'
                 className='border-input bg-background h-8 rounded-md border px-2 text-xs'
                 value={sort}
                 onChange={(e) => setSort(e.target.value as 'price' | 'time')}
               >
-                <option value='time'>Цагаар</option>
-                <option value='price'>Үнэ (бага → их)</option>
+                <option value='time'>By time</option>
+                <option value='price'>Price (low → high)</option>
               </select>
             </div>
           }
-          hints={['Нислэг, хугацаа, үлдсэн суудал, хамгийн бага үнэ', 'Сонгосон ангид хангалттай суудал байгаа эсэхийг шалгана']}
+          hints={['Flight, times, seats left, lowest price', 'Checks there are enough seats in the chosen class']}
         >
           <div className='divide-y rounded-xl border'>
             {flights.map((f) => {
@@ -620,24 +620,24 @@ function SearchStep({
                     <p className='text-muted-foreground font-mono text-xs'>{f.route.replace('-', ' → ')}</p>
                   </div>
                   <div className='text-xs'>
-                    <p className='font-medium text-emerald-700 dark:text-emerald-400'>Шууд</p>
+                    <p className='font-medium text-emerald-700 dark:text-emerald-400'>Direct</p>
                     <p className='text-muted-foreground'>
-                      {cabinLeft} суудал · {f.cabins.map((c) => c.cabin_class).join('/')}
+                      {cabinLeft} seats · {f.cabins.map((c) => c.cabin_class).join('/')}
                     </p>
                   </div>
                   <div className='text-muted-foreground hidden text-xs md:block'>
                     <Clock className='me-1 inline size-3' />
-                    Нэр: {formatDateTime(f.names_deadline_at)}
+                    Names by: {formatDateTime(f.names_deadline_at)}
                   </div>
                   <div className='ms-auto flex items-center gap-4'>
                     <span className='text-end'>
                       <span className='block font-mono text-lg font-semibold'>{p ? formatMoney(p.fare + p.tax) : '—'}</span>
                       <span className='text-muted-foreground block text-[11px]'>
-                        {fare?.fare_class ? `${fare.fare_class} анги · ` : ''}1 зорчигч
+                        {fare?.fare_class ? `${fare.fare_class} class · ` : ''}1 passenger
                       </span>
                     </span>
                     <Button className='h-9 px-5' disabled={blocked} onClick={() => onSelect(f)}>
-                      Сонгох
+                      Select
                     </Button>
                   </div>
                 </div>
@@ -650,7 +650,7 @@ function SearchStep({
                 ) : (
                   <>
                     <Plane className='size-6' />
-                    Энэ өдөр тохирох нислэг алга — огноо, чиглэлээ өөрчилж үзнэ үү.
+                    No matching flights on this day — try another date or route.
                   </>
                 )}
               </div>
@@ -696,9 +696,9 @@ function ItineraryStep({
     <div className='grid gap-4 lg:grid-cols-[1fr_320px]'>
       <StepCard
         n={4}
-        title='Маршрут бүрдүүлэх'
-        subtitle='Нислэг, анги, тарифаа баталгаажуулна.'
-        hints={['Нислэг, анги, тарифын төрлийг баталгаажуулах', 'Систем суудлын үлдэгдлийг дахин шалгана']}
+        title='Build the itinerary'
+        subtitle='Confirm the flight, class and fare.'
+        hints={['Confirm the flight, class and fare type', 'Seats left are checked again']}
       >
         <div className='flex flex-wrap items-center gap-4 rounded-xl border p-3'>
           <span className='bg-primary/10 text-primary flex size-9 items-center justify-center rounded-lg'>
@@ -709,11 +709,11 @@ function ItineraryStep({
           <span className='text-muted-foreground font-mono text-sm'>
             {flight.departure_local?.slice(0, 10)} · {time(flight.departure_local)} – {time(flight.arrival_local)}
           </span>
-          {flight.return_flight && <span className='text-muted-foreground text-xs'>Буцах: {flight.return_flight}</span>}
+          {flight.return_flight && <span className='text-muted-foreground text-xs'>Return: {flight.return_flight}</span>}
         </div>
 
         <div className='grid gap-2'>
-          <Label>Үйлчилгээний анги</Label>
+          <Label>Cabin class</Label>
           <div className='flex flex-wrap gap-2'>
             {flight.cabins.map((c) => (
               <Button
@@ -724,7 +724,7 @@ function ItineraryStep({
                 onClick={() => onCabin(c.cabin_class)}
                 className='h-10'
               >
-                {CABIN[c.cabin_class] ?? c.cabin_class} ({c.cabin_class}) · {c.remaining} суудал
+                {CABIN[c.cabin_class] ?? c.cabin_class} ({c.cabin_class}) · {c.remaining} seats
               </Button>
             ))}
           </div>
@@ -732,7 +732,7 @@ function ItineraryStep({
 
         {needsFare && (
           <div className='grid gap-2'>
-            <Label>Захиалгын анги (тариф)</Label>
+            <Label>Booking class (fare)</Label>
             <div className='flex flex-wrap gap-2'>
               {fares.map((f) => {
                 const fp = farePrice(f)
@@ -758,22 +758,22 @@ function ItineraryStep({
                   </button>
                 )
               })}
-              {!fares.length && <p className='text-muted-foreground text-sm'>Энэ ангид тариф алга.</p>}
+              {!fares.length && <p className='text-muted-foreground text-sm'>No fares in this class.</p>}
             </div>
           </div>
         )}
 
         <NavRow onBack={onBack}>
-          {!enough && <span className='text-destructive self-center text-xs'>{pax} зорчигчид суудал хүрэлцэхгүй</span>}
+          {!enough && <span className='text-destructive self-center text-xs'>Not enough seats for {pax} passenger(s)</span>}
           <Button className='gap-1.5' disabled={!enough || (needsFare && !fare)} onClick={onNext}>
-            Маршрутад нэмэх
+            Add to itinerary
             <ArrowRight className='size-4' />
           </Button>
         </NavRow>
       </StepCard>
 
       <aside className='fm-panel flex h-fit flex-col gap-3 p-4'>
-        <p className='text-sm font-semibold'>Маршрутын хураангуй</p>
+        <p className='text-sm font-semibold'>Itinerary summary</p>
         <div className='rounded-xl border p-3 text-sm'>
           <p className='font-mono font-semibold'>1. {flight.route.replace('-', ' → ')}</p>
           <p className='text-muted-foreground font-mono text-xs'>
@@ -784,14 +784,14 @@ function ItineraryStep({
           </p>
         </div>
         <dl className='grid grid-cols-2 gap-y-1 text-sm'>
-          <dt className='text-muted-foreground'>Зорчигч</dt>
+          <dt className='text-muted-foreground'>Passengers</dt>
           <dd className='text-end'>{pax}</dd>
-          <dt className='text-muted-foreground'>1 хүний үнэ</dt>
+          <dt className='text-muted-foreground'>Price per person</dt>
           <dd className='text-end font-mono'>{p ? formatMoney(p.fare + p.tax) : '—'}</dd>
-          <dt className='font-semibold'>Нийт</dt>
+          <dt className='font-semibold'>Total</dt>
           <dd className='text-end font-mono font-semibold'>{p ? formatMoney((p.fare + p.tax) * pax) : '—'}</dd>
         </dl>
-        <p className='text-muted-foreground text-xs'>Нэр оруулах хугацаа: {formatDateTime(flight.names_deadline_at)}</p>
+        <p className='text-muted-foreground text-xs'>Names deadline: {formatDateTime(flight.names_deadline_at)}</p>
       </aside>
     </div>
   )
@@ -831,45 +831,45 @@ function ReviewStep({
   return (
     <StepCard
       n={6}
-      title='Үнэ шалгах'
-      subtitle='Үргэлжлүүлэхээс өмнө тарифын бүрэн задаргааг шалгана уу.'
-      hints={['Тариф, татвар, нийт дүнг харах', 'Тарифын нөхцөл, ачааг шалгах', 'Тийз бичих үед данснаас хасагдана']}
+      title='Price check'
+      subtitle='Check the full fare breakdown before you continue.'
+      hints={['See fare, taxes and the total', 'Check the fare rules and baggage', 'Charged to your account when ticketed']}
     >
       <div className='grid gap-4 lg:grid-cols-[1fr_340px]'>
         <div className='grid gap-3'>
           <div className='rounded-xl border p-4'>
-            <p className='mb-3 text-sm font-semibold'>Тарифын хураангуй</p>
+            <p className='mb-3 text-sm font-semibold'>Fare summary</p>
             <dl className='grid grid-cols-[1fr_auto] gap-y-1.5 text-sm'>
               <dt className='text-muted-foreground'>
-                Үндсэн тариф {p && `(${formatMoney(p.fare)} × ${pax})`}
+                Base fare {p && `(${formatMoney(p.fare)} × ${pax})`}
               </dt>
               <dd className='font-mono'>{p ? formatMoney(p.fare * pax) : '—'}</dd>
-              <dt className='text-muted-foreground'>Татвар, хураамж {p && `(${formatMoney(p.tax)} × ${pax})`}</dt>
+              <dt className='text-muted-foreground'>Taxes & fees {p && `(${formatMoney(p.tax)} × ${pax})`}</dt>
               <dd className='font-mono'>{p ? formatMoney(p.tax * pax) : '—'}</dd>
-              <dt className='border-t pt-2 text-base font-semibold'>Нийт</dt>
+              <dt className='border-t pt-2 text-base font-semibold'>Total</dt>
               <dd className='border-t pt-2 font-mono text-xl font-bold'>{total !== null ? formatMoney(total, account?.currency) : '—'}</dd>
             </dl>
             {!p && (
               <p className='text-muted-foreground mt-2 text-xs'>
-                Энэ квотод тариф тохируулаагүй — үнийг airline-ий тарифаар PNR үүсгэхэд тооцно.
+                No fare set on this quota — the price is taken from the airline's fares when the PNR is created.
               </p>
             )}
           </div>
 
-          <Rule title='Тарифын нөхцөл'>
-            {CABIN[cabin]} ангийн <b>{fare?.fare_class ?? cabin}</b> тариф. Hold хийсэн PNR-ийн тийзийг тарифын TL (ticket
-            time limit) дуусахаас өмнө бичнэ, эс бөгөөс захиалга автоматаар цуцлагдана.
+          <Rule title='Fare rules'>
+            {CABIN[cabin]} class, <b>{fare?.fare_class ?? cabin}</b> fare. A PNR on hold must be ticketed before the fare's TL
+            (ticket time limit), or the booking is cancelled automatically.
           </Rule>
-          <Rule title='Цуцлалт / өөрчлөлт'>
-            Нэр оруулах хугацаа ({formatDateTime(flight.names_deadline_at)}) дуусахаас өмнө зорчигчийг цуцлах боломжтой — тийзийн
-            үнэ дансанд буцаж орно. Түүнээс хойш airline-тай холбогдоно.
+          <Rule title='Cancellation / changes'>
+            A passenger can be cancelled until the names deadline ({formatDateTime(flight.names_deadline_at)}) — the
+            ticket price goes back to the account. After that, contact the airline.
           </Rule>
-          <Rule title='Ачаа'>Ачааны эрх нь нислэгийн ачааны дүрмээр тогтоогдоно (e-ticket дээр харагдана).</Rule>
+          <Rule title='Baggage'>The baggage allowance follows the flight's baggage rules (shown on the e-ticket).</Rule>
         </div>
 
         <div className='grid h-fit gap-3'>
           <div className='rounded-xl border p-4 text-sm'>
-            <p className='mb-2 font-semibold'>Зорчигчид ({pax})</p>
+            <p className='mb-2 font-semibold'>Passengers ({pax})</p>
             <ul className='grid gap-1'>
               {values.passengers.map((x, i) => (
                 <li key={i} className='flex flex-wrap justify-between gap-x-2'>
@@ -886,7 +886,7 @@ function ReviewStep({
               ))}
             </ul>
             {values.passengers.some((x) => x.infant) && (
-              <p className='text-muted-foreground mt-2 text-xs'>Нярайн тийзийн үнэ (хөнгөлөлттэй) PNR үүсэхэд тооцогдоно.</p>
+              <p className='text-muted-foreground mt-2 text-xs'>The infant ticket price (discounted) is added when the PNR is created.</p>
             )}
             <p className='text-muted-foreground mt-2 text-xs'>
               {values.contact_phone} {values.contact_email && `· ${values.contact_email}`}
@@ -896,9 +896,9 @@ function ReviewStep({
             <div className={cn('flex items-center gap-3 rounded-xl border p-3 text-sm', short && 'border-red-500/40 bg-red-500/5')}>
               <Wallet className='text-muted-foreground size-5' />
               <span>
-                <span className='text-muted-foreground block text-xs'>{account.airline?.iata_code} дансны үлдэгдэл</span>
+                <span className='text-muted-foreground block text-xs'>{account.airline?.iata_code} account balance</span>
                 <b className='font-mono'>{formatMoney(account.balance, account.currency)}</b>
-                {short && <span className='block text-xs text-red-600'>Тийз бичихэд үлдэгдэл хүрэлцэхгүй</span>}
+                {short && <span className='block text-xs text-red-600'>Balance is not enough to ticket</span>}
               </span>
             </div>
           )}
@@ -907,10 +907,10 @@ function ReviewStep({
 
       {noTimeLimit && (
         <div className='rounded-xl border border-amber-500/40 bg-amber-500/5 p-4 text-sm'>
-          <p className='font-medium'>Энэ тарифт тийз бичих хугацаа (TL) байхгүй тул PNR-ийг hold хийх боломжгүй.</p>
+          <p className='font-medium'>This fare has no ticket time limit (TL), so the PNR cannot be put on hold.</p>
           <p className='text-muted-foreground text-xs'>
-            PNR-ийг тийзтэй нь шууд үүсгэнэ — {total !== null ? formatMoney(total, account?.currency) : 'тийзийн үнэ'} данснаас
-            хасагдана.
+            The PNR is created and ticketed at once — {total !== null ? formatMoney(total, account?.currency) : 'the ticket price'} is
+            charged to the account.
           </p>
         </div>
       )}
@@ -919,12 +919,12 @@ function ReviewStep({
         {noTimeLimit ? (
           <Button className='gap-1.5' disabled={pending} onClick={() => onCreate(false)}>
             {pending ? <Loader2 className='size-4 animate-spin' /> : <Ticket className='size-4' />}
-            PNR үүсгээд тийз бичих
+            Create PNR and ticket
           </Button>
         ) : (
           <Button className='gap-1.5' disabled={pending} onClick={() => onCreate(true)}>
             {pending ? <Loader2 className='size-4 animate-spin' /> : <ArrowRight className='size-4' />}
-            Үргэлжлүүлэх — PNR үүсгэх
+            Continue — create PNR
           </Button>
         )}
       </NavRow>
@@ -984,13 +984,13 @@ function PnrStep({ booking: b, onTicket }: { booking: AgencyBooking; onTicket: (
   return (
     <StepCard
       n={7}
-      title='PNR үүслээ'
-      subtitle='Захиалга хадгалагдлаа — одоо тийзээ бичих эсвэл дараа үргэлжлүүлж болно.'
-      hints={['Систем PNR-ийг автоматаар үүсгэнэ', 'TL хүртэл суудал хадгалагдана, мөнгө хасагдахгүй', '“Захиалга удирдах”-аас дахин нээх боломжтой']}
+      title='PNR created'
+      subtitle='The booking is saved — ticket it now or come back later.'
+      hints={['The PNR is created automatically', 'Seats are kept until the TL; nothing is charged yet', 'Open it again from “Manage bookings”']}
     >
       <div className='flex items-center gap-2 rounded-xl border border-emerald-500/30 bg-emerald-500/5 px-4 py-2.5 text-sm font-medium text-emerald-700 dark:text-emerald-400'>
         <CheckCircle2 className='size-4' />
-        PNR амжилттай үүслээ
+        PNR created
       </div>
       <div className='flex flex-wrap items-end gap-x-10 gap-y-3'>
         <div>
@@ -998,29 +998,29 @@ function PnrStep({ booking: b, onTicket }: { booking: AgencyBooking; onTicket: (
           <p className='text-brand font-mono text-3xl font-bold tracking-wider'>{b.pnr}</p>
         </div>
         <div>
-          <p className='text-muted-foreground mb-1 text-xs'>Төлөв</p>
+          <p className='text-muted-foreground mb-1 text-xs'>Status</p>
           <StatusPill status={b.status} />
         </div>
         {b.ticketing_deadline_at && (
           <div>
-            <p className='text-muted-foreground text-xs'>Тийз бичих хугацаа (TL)</p>
+            <p className='text-muted-foreground text-xs'>Ticket time limit (TL)</p>
             <p className='font-mono font-semibold text-amber-700 dark:text-amber-400'>{formatDateTime(b.ticketing_deadline_at)}</p>
           </div>
         )}
         <div>
-          <p className='text-muted-foreground text-xs'>Дүн</p>
+          <p className='text-muted-foreground text-xs'>Amount</p>
           <p className='font-mono font-semibold'>{formatMoney(bookingTotal(b), currencyOf(b))}</p>
         </div>
       </div>
       <NavRow>
         <Button asChild variant='outline'>
           <Link to='/agency/bookings' search={{ q: b.pnr }}>
-            Дараа хадгалах — PNR харах
+            Later — view PNR
           </Link>
         </Button>
         <Button className='gap-1.5' onClick={onTicket}>
           <Ticket className='size-4' />
-          Тийз бичих
+          Issue tickets
         </Button>
       </NavRow>
     </StepCard>
@@ -1047,15 +1047,15 @@ function TicketStep({ booking: b, onBack, onIssued }: { booking: AgencyBooking; 
     onError: (error: Error) => toast.error(error.message),
   })
 
-  const sub = ['Төлбөр', 'Шалгах', 'Тийз бичих', 'Баталгаа']
+  const sub = ['Payment', 'Review', 'Ticketing', 'Confirmation']
   const at = phase === 'payment' ? 0 : 1
 
   return (
     <StepCard
       n={8}
-      title='Тийз бичих'
-      subtitle='Төлбөрөө баталгаажуулж, e-ticket гаргана.'
-      hints={['Төлбөрийн хэлбэр, дүнг баталгаажуулах', 'Систем тийз бичих дүрэм, эрхийг шалгана', 'Тийз бичигдэж e-ticket дугаар олгоно']}
+      title='Ticketing'
+      subtitle='Confirm the payment and issue the e-tickets.'
+      hints={['Confirm the payment method and amount', 'Ticketing rules and rights are checked', 'Tickets are issued with e-ticket numbers']}
     >
       <ol className='flex flex-wrap items-center gap-2 text-xs'>
         {sub.map((s, i) => (
@@ -1077,40 +1077,40 @@ function TicketStep({ booking: b, onBack, onIssued }: { booking: AgencyBooking; 
       {phase === 'payment' ? (
         <div className='grid gap-4 md:grid-cols-2'>
           <div className='grid gap-2'>
-            <Label>Төлбөрийн хэлбэр</Label>
+            <Label>Payment method</Label>
             <label className='border-primary bg-primary/5 flex items-center gap-3 rounded-xl border p-3 text-sm'>
               <input type='radio' checked readOnly className='accent-primary' />
               <Wallet className='size-4' />
-              <span className='flex-1'>Агентын данс</span>
+              <span className='flex-1'>Agency account</span>
               {account && <b className='font-mono'>{formatMoney(account.balance, account.currency)}</b>}
             </label>
-            {['Карт', 'Бусад'].map((m) => (
+            {['Card', 'Other'].map((m) => (
               <label key={m} className='text-muted-foreground flex items-center gap-3 rounded-xl border p-3 text-sm opacity-60'>
                 <input type='radio' disabled />
-                {m} <span className='ms-auto text-xs'>удахгүй</span>
+                {m} <span className='ms-auto text-xs'>soon</span>
               </label>
             ))}
           </div>
           <div className='grid h-fit gap-2 rounded-xl border p-4 text-sm'>
-            <p className='font-semibold'>Төлбөрийн мэдээлэл</p>
+            <p className='font-semibold'>Payment details</p>
             <div className='flex justify-between'>
               <span className='text-muted-foreground'>PNR</span>
               <b className='font-mono'>{b.pnr}</b>
             </div>
             <div className='flex justify-between'>
-              <span className='text-muted-foreground'>Зорчигч</span>
+              <span className='text-muted-foreground'>Passengers</span>
               <span>{b.passengers.length}</span>
             </div>
             <div className='flex justify-between border-t pt-2'>
-              <span className='font-semibold'>Дүн</span>
+              <span className='font-semibold'>Amount</span>
               <b className='font-mono text-lg'>{formatMoney(total, currency)}</b>
             </div>
-            {short && <p className='text-xs text-red-600'>Дансны үлдэгдэл хүрэлцэхгүй байна — airline-аар цэнэглүүлнэ үү.</p>}
+            {short && <p className='text-xs text-red-600'>The account balance is not enough — ask the airline to top it up.</p>}
           </div>
         </div>
       ) : (
         <div className='grid gap-2 rounded-xl border p-4 text-sm'>
-          <p className='font-semibold'>Шалгах</p>
+          <p className='font-semibold'>Review</p>
           {b.passengers.map((p) => (
             <div key={p.id} className='flex flex-wrap justify-between gap-2'>
               <span className='font-medium'>{p.name}</span>
@@ -1126,7 +1126,7 @@ function TicketStep({ booking: b, onBack, onIssued }: { booking: AgencyBooking; 
             </div>
           ))}
           <p className='text-muted-foreground border-t pt-2 text-xs'>
-            “Тийз бичих” дарахад {formatMoney(total, currency)} агентын данснаас хасагдаж, e-ticket дугаар олгоно.
+            “Issue tickets” charges {formatMoney(total, currency)} to the agency account and issues the e-ticket numbers.
           </p>
         </div>
       )}
@@ -1134,13 +1134,13 @@ function TicketStep({ booking: b, onBack, onIssued }: { booking: AgencyBooking; 
       <NavRow onBack={phase === 'payment' ? onBack : () => setPhase('payment')}>
         {phase === 'payment' ? (
           <Button className='gap-1.5' disabled={short} onClick={() => setPhase('verify')}>
-            Шалгах руу
+            To review
             <ArrowRight className='size-4' />
           </Button>
         ) : (
           <Button className='gap-1.5' disabled={issue.isPending} onClick={() => issue.mutate()}>
             {issue.isPending ? <Loader2 className='size-4 animate-spin' /> : <Ticket className='size-4' />}
-            Тийз бичих
+            Issue tickets
           </Button>
         )}
       </NavRow>
@@ -1175,9 +1175,9 @@ function ConfirmStep({ booking: b, onNew }: { booking: AgencyBooking; onNew: () 
     <div className='grid gap-4 lg:grid-cols-[1fr_340px]'>
       <StepCard
         n={9}
-        title='Баталгаажуулалт'
-        subtitle='Захиалга дууслаа — хэрэглэгчдээ мэдэгдээрэй.'
-        hints={['Маршрут, тийзийн мэдээллийг харах', 'E-ticket-ийг и-мэйлээр илгээх', 'PDF хэлбэрээр хэвлэх, хадгалах']}
+        title='Confirmation'
+        subtitle='The booking is done — let your customers know.'
+        hints={['See the itinerary and tickets', 'Email the e-tickets', 'Print or save as PDF']}
       >
         <div className='flex items-center gap-4 rounded-xl border border-emerald-500/30 bg-emerald-500/5 p-4'>
           <span className='flex size-12 items-center justify-center rounded-full bg-emerald-600 text-white'>
@@ -1185,7 +1185,7 @@ function ConfirmStep({ booking: b, onNew }: { booking: AgencyBooking; onNew: () 
           </span>
           <div>
             <p className='text-lg font-semibold text-emerald-700 dark:text-emerald-400'>
-              {issued ? 'Тийз амжилттай бичигдлээ!' : 'Захиалга үүслээ'}
+              {issued ? 'Tickets issued!' : 'Booking created'}
             </p>
             <p className='text-sm'>
               PNR <b className='text-brand font-mono'>{b.pnr}</b> · <StatusPill status={b.status} />
@@ -1213,7 +1213,7 @@ function ConfirmStep({ booking: b, onNew }: { booking: AgencyBooking; onNew: () 
             <div key={p.id} className='flex flex-wrap items-center gap-3 px-4 py-2.5 text-sm'>
               <span className='min-w-40 font-medium'>{p.name}</span>
               <span className='text-muted-foreground font-mono text-xs'>
-                Тийз: {p.segments.map((s) => s.ticket_number ?? '—').join(', ')}
+                Ticket: {p.segments.map((s) => s.ticket_number ?? '—').join(', ')}
               </span>
               <div className='ms-auto flex gap-1.5'>
                 <Button size='sm' variant='outline' className='h-7 gap-1 text-xs' disabled={!issued} onClick={() => download(p.id, p.name)}>
@@ -1224,11 +1224,11 @@ function ConfirmStep({ booking: b, onNew }: { booking: AgencyBooking; onNew: () 
                   size='sm'
                   className='h-7 gap-1 text-xs'
                   disabled={!issued || email.isPending || !(p.email || b.contact_email)}
-                  title={p.email || b.contact_email ? undefined : 'И-мэйл хаяг алга'}
+                  title={p.email || b.contact_email ? undefined : 'No email address'}
                   onClick={() => email.mutate(p.id)}
                 >
                   <Mail className='size-3.5' />
-                  E-ticket илгээх
+                  Send e-ticket
                 </Button>
               </div>
             </div>
@@ -1237,30 +1237,30 @@ function ConfirmStep({ booking: b, onNew }: { booking: AgencyBooking; onNew: () 
         <NavRow>
           <Button variant='ghost' className='gap-1.5' onClick={() => window.print()}>
             <Printer className='size-4' />
-            Хэвлэх
+            Print
           </Button>
         </NavRow>
       </StepCard>
 
-      <StepCard n={12} title='Процесс дууслаа' subtitle='Захиалга бэлэн боллоо. Дараа нь юу хийх вэ?'>
+      <StepCard n={12} title='All done' subtitle='The booking is ready. What next?'>
         <div className='flex flex-col items-center gap-2 py-2 text-center'>
           <Plane className='text-primary size-10' />
-          <p className='font-semibold'>Захиалга дууслаа</p>
+          <p className='font-semibold'>Booking complete</p>
           <p className='text-muted-foreground font-mono text-xs'>
             PNR: {b.pnr}
             {b.passengers[0]?.segments[0]?.ticket_number && ` · ${b.passengers[0].segments[0].ticket_number}`}
           </p>
         </div>
         <Button className='w-full' onClick={onNew}>
-          Шинэ захиалга
+          New booking
         </Button>
         <Button asChild variant='outline' className='w-full'>
           <Link to='/agency/bookings' search={{ q: b.pnr }}>
-            Миний захиалгууд
+            My bookings
           </Link>
         </Button>
         <Button asChild variant='ghost' className='w-full'>
-          <Link to='/agency'>Нүүр рүү буцах</Link>
+          <Link to='/agency'>Back to home</Link>
         </Button>
       </StepCard>
     </div>

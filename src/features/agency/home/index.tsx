@@ -36,15 +36,15 @@ const HOUR = 3_600_000
 
 const greeting = () => {
   const h = new Date().getHours()
-  return h < 12 ? 'Өглөөний мэнд' : h < 18 ? 'Өдрийн мэнд' : 'Оройн мэнд'
+  return h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening'
 }
 
 const ACTIONS: { title: string; hint: string; to: string; icon: LucideIcon }[] = [
-  { title: 'Шинэ захиалга', hint: 'Хайх → тийз бичих', to: '/agency/booking', icon: PlaneTakeoff },
-  { title: 'PNR хайх', hint: 'Захиалга удирдах', to: '/agency/bookings', icon: FileSearch },
-  { title: 'Hold-ууд', hint: 'Нэр оруулах', to: '/agency/holds', icon: Timer },
-  { title: 'Миний квот', hint: 'Суудал, зорчигчид', to: '/agency/quotas', icon: Ticket },
-  { title: 'Миний данс', hint: 'Үлдэгдэл, гүйлгээ', to: '/agency/account', icon: Wallet },
+  { title: 'New booking', hint: 'Search → ticket', to: '/agency/booking', icon: PlaneTakeoff },
+  { title: 'Find a PNR', hint: 'Manage bookings', to: '/agency/bookings', icon: FileSearch },
+  { title: 'Holds', hint: 'Enter names', to: '/agency/holds', icon: Timer },
+  { title: 'My quotas', hint: 'Seats, passengers', to: '/agency/quotas', icon: Ticket },
+  { title: 'My account', hint: 'Balance, transactions', to: '/agency/account', icon: Wallet },
 ]
 
 type Alert = { id: string; tone: 'warn' | 'danger' | 'info'; title: string; body: string; to: string; search?: Record<string, string> }
@@ -78,8 +78,8 @@ export function AgencyHome() {
         return {
           id: `tl-${b.id}`,
           tone: left < 6 * HOUR ? 'danger' : 'warn',
-          title: `PNR ${b.pnr} — тийз бичих хугацаа (TL)`,
-          body: `${formatDateTime(b.ticketing_deadline_at)} хүртэл тийз бичихгүй бол захиалга цуцлагдана.`,
+          title: `PNR ${b.pnr} — ticket time limit (TL)`,
+          body: `Not ticketed by ${formatDateTime(b.ticketing_deadline_at)}, the booking is cancelled.`,
           to: '/agency/bookings',
           search: { q: b.pnr },
         }
@@ -91,8 +91,8 @@ export function AgencyHome() {
         return {
           id: `hold-${h.id}`,
           tone: !h.usage.is_open_for_names ? 'danger' : left < 24 * HOUR ? 'warn' : 'info',
-          title: `${h.flight_number} ${h.route} — ${h.usage.remaining} нэргүй суудал`,
-          body: `Нэр оруулах хугацаа: ${formatDateTime(h.names_deadline_at)}${h.usage.is_open_for_names ? '' : ' (хаагдсан)'}`,
+          title: `${h.flight_number} ${h.route} — ${h.usage.remaining} seat(s) without names`,
+          body: `Names deadline: ${formatDateTime(h.names_deadline_at)}${h.usage.is_open_for_names ? '' : ' (closed)'}`,
           to: '/agency/holds',
         }
       }),
@@ -107,11 +107,11 @@ export function AgencyHome() {
       <section className='from-brand-2 to-brand relative overflow-hidden rounded-2xl bg-gradient-to-r p-5 text-white shadow-sm sm:p-7'>
         <div className='relative z-10 flex flex-wrap items-end justify-between gap-6'>
           <div className='max-w-xl'>
-            <p className='text-sm text-white/75'>{user?.agency?.name ?? 'Агентлаг'}</p>
+            <p className='text-sm text-white/75'>{user?.agency?.name ?? 'Agency'}</p>
             <h2 className='mt-1 text-2xl font-semibold tracking-tight sm:text-3xl'>
-              {greeting()}, {user?.name ?? 'агент'}!
+              {greeting()}, {user?.name ?? 'agent'}!
             </h2>
-            <p className='mt-1 text-sm text-white/80'>Өнөөдөр юу хийх вэ? Дараагийн алхам үргэлж тодорхой.</p>
+            <p className='mt-1 text-sm text-white/80'>What's next today? The next step is always clear.</p>
             <div className='mt-4 flex max-w-md gap-2'>
               <div className='relative flex-1'>
                 <Search className='absolute start-3 top-1/2 size-4 -translate-y-1/2 text-slate-400' />
@@ -119,12 +119,12 @@ export function AgencyHome() {
                   value={command}
                   onChange={(e) => setCommand(e.target.value)}
                   onKeyDown={(e) => e.key === 'Enter' && openSearch()}
-                  placeholder='Команд: UBNICN25DEC эсвэл хоосон'
+                  placeholder='Command: UBNICN25DEC or empty'
                   className='h-10 border-0 bg-white ps-9 font-mono text-slate-900 uppercase placeholder:normal-case'
                 />
               </div>
               <Button onClick={openSearch} className='h-10 gap-1.5 bg-white text-slate-900 hover:bg-white/90'>
-                Хайх
+                Search
                 <ArrowRight className='size-4' />
               </Button>
             </div>
@@ -136,7 +136,7 @@ export function AgencyHome() {
                 to='/agency/account'
                 className='rounded-xl bg-white/12 px-4 py-2.5 backdrop-blur hover:bg-white/20'
               >
-                <p className='text-xs text-white/70'>{a.airline?.iata_code} данс</p>
+                <p className='text-xs text-white/70'>{a.airline?.iata_code} account</p>
                 <p className='font-mono text-lg font-semibold'>{formatMoney(a.balance, a.currency)}</p>
               </Link>
             ))}
@@ -164,13 +164,13 @@ export function AgencyHome() {
       <div className='grid gap-4 lg:grid-cols-[1fr_380px]'>
         <StepCard
           n={10}
-          title='Сүүлийн захиалгууд'
-          subtitle='PNR дээр дарж дэлгэрэнгүйг харах, тийз бичих, e-ticket илгээх'
+          title='Recent bookings'
+          subtitle='Click a PNR to see details, ticket it or send the e-ticket'
           actions={
             <Button asChild size='sm' variant='outline' className='h-8 gap-1.5'>
               <Link to='/agency/bookings'>
                 <ClipboardList className='size-4' />
-                Бүгд
+                All
               </Link>
             </Button>
           }
@@ -178,7 +178,7 @@ export function AgencyHome() {
           <RecentBookings rows={recent} loading={bookings.isLoading} />
         </StepCard>
 
-        <StepCard n={11} title='Сануулга' subtitle='Анхаарах шаардлагатай захиалга, hold'>
+        <StepCard n={11} title='Reminders' subtitle='Bookings and holds that need attention'>
           <div className='grid gap-2'>
             {alerts.slice(0, 6).map((a) => (
               <Link
@@ -206,14 +206,14 @@ export function AgencyHome() {
             ))}
             {!alerts.length && (
               <p className='text-muted-foreground rounded-xl border border-dashed p-6 text-center text-sm'>
-                {bookings.isLoading || holds.isLoading ? 'Ачаалж байна…' : 'Одоогоор анхаарах зүйл алга 👍'}
+                {bookings.isLoading || holds.isLoading ? 'Loading…' : 'Nothing needs attention right now 👍'}
               </p>
             )}
           </div>
         </StepCard>
       </div>
 
-      <StepCard title='Захиалгын урсгал' subtitle='Хайлтаас e-ticket хүртэл — алхам бүр нэг дэлгэц дээр'>
+      <StepCard title='Booking flow' subtitle='From search to e-ticket — one screen per step'>
         <FlowMap />
       </StepCard>
     </Main>
@@ -224,7 +224,7 @@ function RecentBookings({ rows, loading }: { rows: AgencyBooking[]; loading: boo
   if (!rows.length) {
     return (
       <p className='text-muted-foreground rounded-xl border border-dashed p-8 text-center text-sm'>
-        {loading ? 'Ачаалж байна…' : 'Захиалга алга. “Шинэ захиалга”-аас эхлээрэй.'}
+        {loading ? 'Loading…' : 'No bookings yet. Start from “New booking”.'}
       </p>
     )
   }

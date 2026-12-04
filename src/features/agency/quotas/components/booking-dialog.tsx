@@ -42,7 +42,7 @@ export const latinName = (required: string) =>
     .string()
     .trim()
     .min(1, required)
-    .regex(/^[A-Za-z][A-Za-z '-]*$/, 'Латин үсгээр бичнэ үү (кирилл үсэг, тэмдэгт болохгүй)')
+    .regex(/^[A-Za-z][A-Za-z '-]*$/, 'Use Latin letters (no Cyrillic or symbols)')
 /** Country code of the passport issuer / nationality (MN, MNG) */
 export const countryCode = (required: string) =>
   z
@@ -50,33 +50,33 @@ export const countryCode = (required: string) =>
     .trim()
     .min(2, required)
     .max(3)
-    .regex(/^[A-Za-z]+$/, 'Латин үсгээр (MN)')
+    .regex(/^[A-Za-z]+$/, 'Latin letters (MN)')
 export const passportNumber = z
   .string()
   .trim()
-  .min(3, 'Паспортын дугаар оруулна уу')
-  .regex(/^[A-Za-z0-9]+$/, 'Зөвхөн латин үсэг, тоо')
+  .min(3, 'Enter the passport number')
+  .regex(/^[A-Za-z0-9]+$/, 'Latin letters and digits only')
 
 export const infant = z.object({
-  last_name: latinName('Овог оруулна уу'),
-  first_name: latinName('Нэр оруулна уу'),
+  last_name: latinName('Enter the last name'),
+  first_name: latinName('Enter the first name'),
   gender: z.enum(['M', 'F']),
-  date_of_birth: z.string().min(1, 'Төрсөн огноо оруулна уу'),
+  date_of_birth: z.string().min(1, 'Enter the date of birth'),
   document_number: passportNumber,
-  document_expires_at: z.string().min(1, 'Дуусах огноо оруулна уу'),
+  document_expires_at: z.string().min(1, 'Enter the expiry date'),
 })
 
 const passenger = z.object({
-  last_name: latinName('Овог оруулна уу'),
-  first_name: latinName('Нэр оруулна уу'),
+  last_name: latinName('Enter the last name'),
+  first_name: latinName('Enter the first name'),
   gender: z.enum(['M', 'F']),
-  date_of_birth: z.string().min(1, 'Төрсөн огноо оруулна уу'),
-  nationality: countryCode('Иргэншил (MN)'),
+  date_of_birth: z.string().min(1, 'Enter the date of birth'),
+  nationality: countryCode('Nationality (MN)'),
   document_number: passportNumber,
-  document_issuing_country: countryCode('Олгосон улс (MN)'),
-  document_expires_at: z.string().min(1, 'Дуусах огноо оруулна уу'),
+  document_issuing_country: countryCode('Issuing country (MN)'),
+  document_expires_at: z.string().min(1, 'Enter the expiry date'),
   phone: z.string(),
-  email: z.union([z.literal(''), z.email('И-мэйл буруу')]),
+  email: z.union([z.literal(''), z.email('Invalid email')]),
   cabin_class: z.string().min(1),
   ssr_codes: z.array(z.string()),
   infant: infant.nullable(),
@@ -84,8 +84,8 @@ const passenger = z.object({
 
 export const schema = z.object({
   passengers: z.array(passenger).min(1),
-  contact_phone: z.string().trim().min(6, 'Холбоо барих утас оруулна уу'),
-  contact_email: z.union([z.literal(''), z.email('И-мэйл буруу')]),
+  contact_phone: z.string().trim().min(6, 'Enter a contact phone'),
+  contact_email: z.union([z.literal(''), z.email('Invalid email')]),
 })
 export type Form = z.infer<typeof schema>
 type PassengerForm = Form['passengers'][number]
@@ -205,11 +205,11 @@ export function BookingDialog({
       <DialogContent className='flex max-h-[92vh] flex-col gap-5 sm:max-w-3xl'>
         <DialogHeader>
           <DialogTitle>
-            Зорчигч нэмэх — {quota?.flight_number} {quota?.route}
+            Add passengers — {quota?.flight_number} {quota?.route}
           </DialogTitle>
           <DialogDescription>
-            Үлдсэн суудал: <b>{remaining}</b> / {quota?.seats || '∞'}. Бүх зорчигч нэг захиалга (PNR) дор орно. Өмнө нь
-            захиалга хийсэн зорчигчийг паспортоор нь хайж мэдээллийг автоматаар бөглөнө.
+            Seats left: <b>{remaining}</b> / {quota?.seats || '∞'}. All passengers go on one booking (PNR). Search a
+            passenger booked before by passport to fill in their details.
           </DialogDescription>
         </DialogHeader>
 
@@ -239,18 +239,18 @@ export function BookingDialog({
             onClick={() => rows.append(blank(cabins[0]))}
           >
             <Plus className='size-4' />
-            Дахин зорчигч нэмэх
+            Add another passenger
           </Button>
 
           {quota && !hold && <ReturnPicker quota={quota} value={returnQuota} onChange={setReturnQuota} />}
 
           <fieldset className='rounded-xl border p-4'>
-            <legend className='px-1 text-sm font-semibold'>Холбоо барих</legend>
+            <legend className='px-1 text-sm font-semibold'>Contact</legend>
             <div className='grid gap-4 sm:grid-cols-2'>
-              <Field label='Утас *' error={errors.contact_phone?.message}>
+              <Field label='Phone *' error={errors.contact_phone?.message}>
                 <Input className='h-10' {...form.register('contact_phone')} placeholder='+976 9911 2233' />
               </Field>
-              <Field label='И-мэйл' error={errors.contact_email?.message}>
+              <Field label='Email' error={errors.contact_email?.message}>
                 <Input className='h-10' type='email' {...form.register('contact_email')} placeholder='name@example.mn' />
               </Field>
             </div>
@@ -258,11 +258,11 @@ export function BookingDialog({
         </form>
 
         <DialogFooter className='items-center gap-2'>
-          {tooMany && <span className='text-destructive me-auto text-xs'>Квот дүүрсэн: {remaining} суудал л үлдсэн.</span>}
+          {tooMany && <span className='text-destructive me-auto text-xs'>Quota full: only {remaining} seat(s) left.</span>}
           <div className='me-auto flex flex-wrap items-center gap-4 text-xs'>
             <label
               className={`flex items-center gap-2 ${waitlist ? 'opacity-50' : ''}`}
-              title='Тийзийг тарифын TL хугацаанд бичнэ, түүнээс өмнө данснаас хасахгүй (HK)'
+              title='Ticket within the fare TL; nothing is charged before that (HK)'
             >
               <Checkbox
                 checked={onHold && !waitlist && !returnQuota}
@@ -276,10 +276,10 @@ export function BookingDialog({
                 className='flex items-center gap-2 opacity-80'
                 title={
                   waitlist
-                    ? 'Квот дүүрсэн: захиалга хүлээлгийн жагсаалтад (WL) орно'
+                    ? 'Quota full: the booking goes on the waitlist (WL)'
                     : canWaitlist
-                      ? 'Квот дүүрээгүй үед WL сонгох боломжгүй'
-                      : 'Энэ квот хүлээлгийн жагсаалт зөвшөөрөөгүй'
+                      ? 'Waitlist is only possible once the quota is full'
+                      : 'This quota does not allow a waitlist'
                 }
               >
                 <Checkbox checked={waitlist} disabled />
@@ -288,11 +288,11 @@ export function BookingDialog({
             )}
           </div>
           <Button type='button' variant='outline' onClick={onClose}>
-            Болих
+            Cancel
           </Button>
           <Button type='submit' form='agency-booking' className='gap-2' disabled={book.isPending || tooMany}>
             {book.isPending ? <Loader2 className='size-4 animate-spin' /> : <UserPlus className='size-4' />}
-            {waitlist ? 'WL-д бүртгэх' : 'Захиалга үүсгэх'} ({rows.fields.length} зорчигч)
+            {waitlist ? 'Add to waitlist' : 'Create booking'} ({rows.fields.length} passenger(s))
           </Button>
         </DialogFooter>
       </DialogContent>
@@ -329,11 +329,11 @@ export function PassengerCard({
   /** Fill the card from this agency's earlier booking of the same passport */
   const lookup = async () => {
     const doc = form.getValues(name('document_number')).trim()
-    if (doc.length < 3) return toast.info('Паспортын дугаараа оруулаад хайна уу.')
+    if (doc.length < 3) return toast.info('Enter the passport number, then search.')
     setSearching(true)
     try {
       const found = await agencyPortalService.lookup(doc)
-      if (!found) return toast.info(`${doc.toUpperCase()} — өмнө нь бүртгэгдээгүй зорчигч. Мэдээллээ бөглөнө үү.`)
+      if (!found) return toast.info(`${doc.toUpperCase()} — not booked before. Fill in the details.`)
       const set = (k: keyof PassengerForm, v: string | null | undefined) =>
         v && form.setValue(name(k), v as never, { shouldValidate: true })
       set('last_name', found.last_name)
@@ -345,7 +345,7 @@ export function PassengerCard({
       set('document_expires_at', found.document_expires_at)
       set('phone', found.phone)
       set('email', found.email)
-      toast.success(`${found.last_name}/${found.first_name} — мэдээлэл бөглөгдлөө`)
+      toast.success(`${found.last_name}/${found.first_name} — details filled in`)
     } catch (e) {
       toast.error((e as Error).message)
     } finally {
@@ -356,18 +356,18 @@ export function PassengerCard({
   return (
     <section className='bg-card/40 rounded-xl border p-4'>
       <div className='mb-4 flex items-center justify-between'>
-        <p className='text-sm font-semibold'>Зорчигч {index + 1}</p>
+        <p className='text-sm font-semibold'>Passenger {index + 1}</p>
         {canRemove && (
           <Button type='button' variant='ghost' size='sm' className='h-7 gap-1 text-xs' onClick={onRemove}>
             <Trash2 className='size-3.5' />
-            Хасах
+            Remove
           </Button>
         )}
       </div>
 
       {/* passport first: a returning passenger is filled in from it */}
       <div className='mb-4 grid gap-4 sm:grid-cols-[1fr_140px]'>
-        <Field label='Паспортын дугаар *' error={error('document_number')}>
+        <Field label='Passport number *' error={error('document_number')}>
           <div className='flex gap-2'>
             <Input
               className='h-10 font-mono uppercase'
@@ -382,11 +382,11 @@ export function PassengerCard({
             />
             <Button type='button' variant='secondary' className='h-10 gap-1.5' disabled={searching} onClick={lookup}>
               {searching ? <Loader2 className='size-4 animate-spin' /> : <Search className='size-4' />}
-              Хайх
+              Search
             </Button>
           </div>
         </Field>
-        <Field label='Олгосон улс *' error={error('document_issuing_country')}>
+        <Field label='Issuing country *' error={error('document_issuing_country')}>
           <CountrySelect
             value={form.watch(name('document_issuing_country'))}
             invalid={!!error('document_issuing_country')}
@@ -398,16 +398,16 @@ export function PassengerCard({
       </div>
 
       <div className='grid gap-4 sm:grid-cols-2'>
-        <Field label='Овог *' error={error('last_name')}>
+        <Field label='Last name *' error={error('last_name')}>
           <Input className='h-10 uppercase' placeholder='BATTULGA' {...form.register(name('last_name'))} />
         </Field>
-        <Field label='Нэр *' error={error('first_name')}>
+        <Field label='First name *' error={error('first_name')}>
           <Input className='h-10 uppercase' placeholder='ANU' {...form.register(name('first_name'))} />
         </Field>
       </div>
 
       <div className='mt-4 grid gap-4 sm:grid-cols-4'>
-        <Field label='Хүйс'>
+        <Field label='Gender'>
           <Select
             value={form.watch(name('gender'))}
             onValueChange={(v) => form.setValue(name('gender'), v as 'M' | 'F')}
@@ -416,27 +416,27 @@ export function PassengerCard({
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value='M'>Эрэгтэй (M)</SelectItem>
-              <SelectItem value='F'>Эмэгтэй (F)</SelectItem>
+              <SelectItem value='M'>Male (M)</SelectItem>
+              <SelectItem value='F'>Female (F)</SelectItem>
             </SelectContent>
           </Select>
         </Field>
-        <Field label='Төрсөн огноо *' error={error('date_of_birth')}>
+        <Field label='Date of birth *' error={error('date_of_birth')}>
           <Input className='h-10' type='date' {...form.register(name('date_of_birth'))} />
         </Field>
-        <Field label='Иргэншил *' error={error('nationality')}>
+        <Field label='Nationality *' error={error('nationality')}>
           <Input className='h-10 uppercase' maxLength={3} {...form.register(name('nationality'))} />
         </Field>
-        <Field label='Паспорт дуусах *' error={error('document_expires_at')}>
+        <Field label='Passport expiry *' error={error('document_expires_at')}>
           <Input className='h-10' type='date' {...form.register(name('document_expires_at'))} />
         </Field>
       </div>
 
       <div className='mt-4 grid gap-4 sm:grid-cols-[1fr_1fr_120px]'>
-        <Field label='Утас'>
+        <Field label='Phone'>
           <Input className='h-10' placeholder='+976 9…' {...form.register(name('phone'))} />
         </Field>
-        <Field label='И-мэйл' error={error('email')}>
+        <Field label='Email' error={error('email')}>
           <Input className='h-10' type='email' {...form.register(name('email'))} />
         </Field>
         <Field label='Cabin' className={hideCabin ? 'hidden' : undefined}>
@@ -502,11 +502,11 @@ export function InfantSection<T extends FieldValues>({
         size='sm'
         className='mt-3 h-8 gap-1.5 text-xs'
         disabled={!canAdd}
-        title={canAdd ? undefined : 'Онгоцны нярайн (INF) хязгаар дүүрсэн'}
+        title={canAdd ? undefined : 'The aircraft infant (INF) limit is reached'}
         onClick={() => form.setValue(path(''), blankInfant() as PathValue<T, Path<T>>)}
       >
         <Baby className='size-4' />
-        {canAdd ? 'Нярай нэмэх' : 'Нярайн суудал дууссан (INF)'}
+        {canAdd ? 'Add infant' : 'No infant places left (INF)'}
       </Button>
     )
   }
@@ -516,7 +516,7 @@ export function InfantSection<T extends FieldValues>({
       <div className='mb-3 flex items-center justify-between'>
         <p className='flex items-center gap-1.5 text-sm font-semibold'>
           <Baby className='size-4' />
-          Нярай (INF, 2 хүртэлх насны)
+          Infant (INF, under 2)
         </p>
         <Button
           type='button'
@@ -526,17 +526,17 @@ export function InfantSection<T extends FieldValues>({
           onClick={() => form.setValue(path(''), null as PathValue<T, Path<T>>)}
         >
           <X className='size-3.5' />
-          Хасах
+          Remove
         </Button>
       </div>
       <div className='grid gap-4 sm:grid-cols-3'>
-        <Field label='Овог *' error={error('last_name')}>
+        <Field label='Last name *' error={error('last_name')}>
           <Input className='h-10 uppercase' {...form.register(path('last_name'))} />
         </Field>
-        <Field label='Нэр *' error={error('first_name')}>
+        <Field label='First name *' error={error('first_name')}>
           <Input className='h-10 uppercase' {...form.register(path('first_name'))} />
         </Field>
-        <Field label='Хүйс'>
+        <Field label='Gender'>
           <Select
             value={form.watch(path('gender'))}
             onValueChange={(v) => form.setValue(path('gender'), v as PathValue<T, Path<T>>)}
@@ -545,18 +545,18 @@ export function InfantSection<T extends FieldValues>({
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value='M'>Эрэгтэй (M)</SelectItem>
-              <SelectItem value='F'>Эмэгтэй (F)</SelectItem>
+              <SelectItem value='M'>Male (M)</SelectItem>
+              <SelectItem value='F'>Female (F)</SelectItem>
             </SelectContent>
           </Select>
         </Field>
-        <Field label='Төрсөн огноо *' error={error('date_of_birth')}>
+        <Field label='Date of birth *' error={error('date_of_birth')}>
           <Input className='h-10' type='date' {...form.register(path('date_of_birth'))} />
         </Field>
-        <Field label='Паспортын дугаар *' error={error('document_number')}>
+        <Field label='Passport number *' error={error('document_number')}>
           <Input className='h-10 font-mono uppercase' {...form.register(path('document_number'))} />
         </Field>
-        <Field label='Паспорт дуусах *' error={error('document_expires_at')}>
+        <Field label='Passport expiry *' error={error('document_expires_at')}>
           <Input className='h-10' type='date' {...form.register(path('document_expires_at'))} />
         </Field>
       </div>

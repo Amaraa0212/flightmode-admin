@@ -16,7 +16,7 @@ export function fareSeatsLeft(
 }
 
 export function fareSeatsLabel(flight: AgencyFlight, fare: AgencyFare): string {
-  if (fare.waitlist) return 'HL (хүлээлгэ)'
+  if (fare.waitlist) return 'HL (waitlist)'
   const left = fareSeatsLeft(flight, fare)
-  return left === null ? 'хязгааргүй' : `${left} үлдсэн`
+  return left === null ? 'no limit' : `${left} left`
 }

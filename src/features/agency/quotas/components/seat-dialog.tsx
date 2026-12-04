@@ -81,10 +81,10 @@ export function SeatDialog({ quota, onClose }: { quota: AgencyQuota | null; onCl
           onClose()
         }
       }}
-      title='Суудал захиалах'
-      description='Зөвхөн суудал хадгална — check-in-ийг DCS эсвэл online check-in дээр хийхэд энэ суудал үлдэнэ.'
+      title='Reserve seats'
+      description='Only keeps the seats — check-in at DCS or online keeps them.'
       maxWidth='5xl'
-      cancelButton={{ text: 'Хаах' }}
+      cancelButton={{ text: 'Close' }}
     >
       {quota?.flights && quota.flights.length > 1 && (
         <div className='mb-3 flex gap-2'>
@@ -124,7 +124,7 @@ export function SeatDialog({ quota, onClose }: { quota: AgencyQuota | null; onCl
           <div className='flex flex-col gap-3'>
             <div className='flex items-center justify-between'>
               <p className='text-sm font-semibold'>
-                Зорчигчид <span className='text-muted-foreground font-normal'>· {seated}/{passengers.length} суудалтай</span>
+                Passengers <span className='text-muted-foreground font-normal'>· {seated}/{passengers.length} seated</span>
               </p>
               <Button
                 size='sm'
@@ -134,11 +134,11 @@ export function SeatDialog({ quota, onClose }: { quota: AgencyQuota | null; onCl
                 onClick={() => auto.mutate()}
               >
                 <Wand2 className='size-3.5' />
-                Автоматаар
+                Auto
               </Button>
             </div>
             <p className='text-muted-foreground text-xs'>
-              Зорчигчийг сонгоод суудал дээр дарна. Өөрийн зорчигчийн суудал дээр дарвал солигдоно.
+              Pick a passenger, then click a seat. Clicking another of your passengers' seats swaps them.
             </p>
             <div className='max-h-[28rem] divide-y overflow-y-auto rounded-lg border'>
               {passengers.map((p) => (
@@ -184,7 +184,7 @@ export function SeatDialog({ quota, onClose }: { quota: AgencyQuota | null; onCl
               ))}
               {!passengers.length && (
                 <p className='text-muted-foreground px-3 py-8 text-center text-sm'>
-                  Суудал захиалах зорчигч алга (check-in хийгдсэн эсвэл бүртгэлгүй).
+                  No passengers to seat (checked in or none booked).
                 </p>
               )}
             </div>

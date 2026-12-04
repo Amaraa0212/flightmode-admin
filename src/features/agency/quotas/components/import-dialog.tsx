@@ -138,15 +138,15 @@ export function ImportDialog({
     <BaseDialog
       open={!!quota}
       onOpenChange={(open) => !open && close()}
-      title={ot ? 'Excel import — ОТ' : 'Excel import'}
+      title={ot ? 'Excel import — OT' : 'Excel import'}
       description={
         quota
-          ? `${quota.flight_number} ${quota.route} · ${quota.remaining} суудал үлдсэн`
+          ? `${quota.flight_number} ${quota.route} · ${quota.remaining} seat(s) left`
           : undefined
       }
       maxWidth='lg'
       submitButton={{
-        text: 'Импортлох',
+        text: 'Import',
         onClick: () => upload.mutate(),
         loading: upload.isPending,
         disabled: !file,
@@ -156,22 +156,22 @@ export function ImportDialog({
         {ot ? (
           <div className='rounded-lg border p-3 text-sm'>
             <p className='font-medium'>
-              Оюу Толгойн transport report (OTUB …xlsx)
+              Oyu Tolgoi transport report (OTUB …xlsx)
             </p>
             <p className='text-muted-foreground mt-1'>
-              OT-ийн илгээсэн файлыг өөрчлөхгүйгээр оруулна.{' '}
-              <b>Passenger Name</b> (Mr./Mrs. Нэр Овог), <b>Profile SAP</b>{' '}
-              (online check-in-ий SAP дугаар), <b>Profile Personal Mobile</b>{' '}
-              баганыг уншина. Ажилтан бүр тусдаа PNR авна. Квотод аль хэдийн
-              байгаа ажилтныг (ижил SAP, SAP-гүй бол ижил нэр) дахин нэмэхгүй.
+              Upload the file OT sends as it is. The{' '}
+              <b>Passenger Name</b> (Mr./Mrs. First Last), <b>Profile SAP</b>{' '}
+              (SAP number for online check-in) and <b>Profile Personal Mobile</b>{' '}
+              columns are read. Each worker gets their own PNR. Workers already on
+              the quota (same SAP, or same name without SAP) are not added again. Any cabin with free seats is used.
             </p>
           </div>
         ) : (
           <div className='flex flex-wrap items-center justify-between gap-2 rounded-lg border p-3 text-sm'>
             <span className='text-muted-foreground'>
-              Мөр бүр нэг зорчигч. <b className='font-mono'>booking_group</b>{' '}
-              ижил мөрүүд нэг захиалга (нэг PNR) болно, хоосон бол тусдаа PNR.{' '}
-              <b className='font-mono'>person_code</b> — SAP дугаар (online
+              One passenger per row. Rows with the same{' '}
+              <b className='font-mono'>booking_group</b> become one booking (one PNR); empty means a PNR of its own.{' '}
+              <b className='font-mono'>person_code</b> — SAP number (online
               check-in).
             </span>
             <Button
@@ -182,7 +182,7 @@ export function ImportDialog({
               onClick={downloadTemplate}
             >
               <Download className='size-4' />
-              Загвар татах
+              Download template
             </Button>
           </div>
         )}
@@ -196,7 +196,7 @@ export function ImportDialog({
         )}
 
         <div className='grid gap-1.5'>
-          <Label htmlFor='import-file'>Файл (.xlsx, .xls, .csv)</Label>
+          <Label htmlFor='import-file'>File (.xlsx, .xls, .csv)</Label>
           <Input
             id='import-file'
             type='file'
@@ -223,17 +223,17 @@ export function ImportDialog({
           />
           {ot ? (
             <span>
-              Файлтай тааруулах (sync)
+              Match the file (sync)
               <span className='text-muted-foreground block text-xs'>
-                Файлд байхгүй болсон ажилтныг цуцална. Файлд байгаа ажилтны
-                захиалга, суудал, check-in хэвээр үлдэнэ.
+                Workers no longer in the file are cancelled. Workers in the file keep
+                their booking, seat and check-in.
               </span>
             </span>
           ) : (
             <span>
-              Одоо байгаа зорчигчдыг солих
+              Replace the current passengers
               <span className='text-muted-foreground block text-xs'>
-                Энэ квотын бүх зорчигчийг цуцлаад файлынхаар орлуулна.
+                Cancels every passenger on this quota and puts in the ones from the file.
               </span>
             </span>
           )}
@@ -242,19 +242,18 @@ export function ImportDialog({
         {noRoom && (
           <div className='rounded-lg border border-rose-400/40 bg-rose-500/5 p-3 text-sm text-rose-700 dark:text-rose-300'>
             <p className='font-semibold'>
-              Суудал хүрэлцэхгүй — юу ч хадгалагдаагүй
+              Not enough seats — nothing was saved
             </p>
             <p className='mt-1'>
-              {noRoom.flight} нислэгт энэ квотоор <b>{noRoom.free}</b> суудал л
-              авах боломжтой, файлаас <b>{noRoom.new}</b> шинэ зорчигч нэмэгдэх
-              гэж байна
+              On {noRoom.flight} this quota can take only <b>{noRoom.free}</b> seat(s), but the
+              file adds <b>{noRoom.new}</b> new passenger(s)
               {noRoom.in_file > noRoom.new &&
-                ` (${noRoom.in_file - noRoom.new} нь квотод аль хэдийн бий)`}
-              . Дутуу: <b>{noRoom.new - noRoom.free}</b>.
+                ` (${noRoom.in_file - noRoom.new} already on the quota)`}
+              . Short by: <b>{noRoom.new - noRoom.free}</b>.
             </p>
             <p className='mt-1 text-xs'>
-              Нислэгийн бусад суудал зарагдсан эсвэл өөр agency-ийн fixed квотод
-              байна. Airline-аас квотоо нэмүүлэх эсвэл waitlist зөвшөөрүүлнэ үү.
+              The flight's other seats are sold or in other agencies' fixed quotas.
+              Ask the airline for more seats or for a waitlist on the quota.
             </p>
           </div>
         )}
@@ -262,7 +261,7 @@ export function ImportDialog({
         {errors.length > 0 && (
           <div className='max-h-48 overflow-y-auto rounded-lg border border-rose-400/40 bg-rose-500/5 p-3 text-xs text-rose-700 dark:text-rose-300'>
             <p className='mb-1 font-semibold'>
-              Алдаатай мөрүүд — юу ч хадгалагдаагүй:
+              Rows with errors — nothing was saved:
             </p>
             <ul className='list-disc ps-4'>
               {errors.map((e) => (

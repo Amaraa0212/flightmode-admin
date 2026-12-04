@@ -7,12 +7,12 @@ import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover
 import { formatDateTime } from '@/features/agency/transactions/transactions-table'
 
 const FIELD: Record<string, string> = {
-  scheduled_departure_at: 'Хөөрөх',
-  scheduled_arrival_at: 'Буух',
-  flight_number: 'Нислэгийн дугаар',
-  origin_airport_id: 'Хаанаас',
-  destination_airport_id: 'Хаашаа',
-  aircraft_id: 'Онгоц',
+  scheduled_departure_at: 'Departure',
+  scheduled_arrival_at: 'Arrival',
+  flight_number: 'Flight number',
+  origin_airport_id: 'From',
+  destination_airport_id: 'To',
+  aircraft_id: 'Aircraft',
 }
 
 const show = (field: string, value: string | null) =>
@@ -46,19 +46,19 @@ export function ScheduleChangeBadge({ quotaId, changes }: { quotaId: number; cha
               ? 'inline-flex items-center gap-1 rounded border border-orange-500/50 bg-orange-500/15 px-1.5 py-0.5 text-[11px] font-semibold text-orange-700 dark:text-orange-300'
               : 'text-muted-foreground inline-flex items-center gap-1 rounded border px-1.5 py-0.5 text-[11px]'
           }
-          title='Нислэгийн хуваарь өөрчлөгдсөн'
+          title='Flight schedule changed'
         >
           <CalendarClock className='size-3.5' />
-          {unseen ? 'Хуваарь өөрчлөгдсөн' : 'Хуваарь'}
+          {unseen ? 'Schedule changed' : 'Schedule'}
         </button>
       </PopoverTrigger>
       <PopoverContent align='start' className='w-80 p-3' onClick={(e) => e.stopPropagation()}>
-        <p className='mb-2 text-sm font-semibold'>Хуваарийн өөрчлөлт</p>
+        <p className='mb-2 text-sm font-semibold'>Schedule changes</p>
         <div className='flex max-h-72 flex-col gap-2 overflow-y-auto'>
           {[...changes.changes].reverse().map((c) => (
             <div key={c.id} className={`rounded-md border p-2 text-xs ${c.seen ? 'opacity-60' : 'border-orange-500/40'}`}>
               <p className='text-muted-foreground mb-1'>
-                {c.flight_number} {c.leg === 'return' && '(буцах)'} · {formatDateTime(c.changed_at)}
+                {c.flight_number} {c.leg === 'return' && '(return)'} · {formatDateTime(c.changed_at)}
               </p>
               {[...c.changes]
                 .sort((a, b) => Object.keys(FIELD).indexOf(a.field) - Object.keys(FIELD).indexOf(b.field))
@@ -74,7 +74,7 @@ export function ScheduleChangeBadge({ quotaId, changes }: { quotaId: number; cha
         {unseen && (
           <Button size='sm' className='mt-3 h-7 w-full gap-1 text-xs' disabled={seen.isPending} onClick={() => seen.mutate()}>
             <Check className='size-3.5' />
-            Танилцсан
+            Got it
           </Button>
         )}
       </PopoverContent>

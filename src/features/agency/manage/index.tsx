@@ -42,13 +42,13 @@ export function AgencyManageBookings() {
   return (
     <Main className='flex flex-1 flex-col gap-4 sm:gap-6'>
       <PageHeader
-        title='Захиалга удирдах'
-        description='PNR, зорчигчийн нэр, паспорт эсвэл тийзийн дугаараар хайж, захиалгаа хүссэн үедээ харах, өөрчлөх.'
+        title='Manage bookings'
+        description='Find a booking by PNR, passenger name, passport or ticket number to view or change it.'
         actions={
           <Button asChild size='sm' className='h-8 gap-2'>
             <Link to='/agency/booking'>
               <PlaneTakeoff className='size-4' />
-              Шинэ захиалга
+              New booking
             </Link>
           </Button>
         }
@@ -67,19 +67,19 @@ export function AgencyManageBookings() {
           <Input
             value={text}
             onChange={(e) => setText(e.target.value)}
-            placeholder='7F3K9L, BAT, E1234567 эсвэл тийзийн дугаар'
+            placeholder='7F3K9L, BAT, E1234567 or ticket number'
             className='h-10 ps-9 font-mono'
           />
         </div>
         <Button type='submit' className='h-10 px-6'>
-          Хайх
+          Search
         </Button>
       </form>
 
       <div className='grid gap-4 lg:grid-cols-[360px_1fr]'>
         <div className='fm-panel h-fit overflow-hidden'>
           <p className='border-b px-4 py-2.5 text-sm font-semibold'>
-            {q ? `“${q}” — ${rows.length} захиалга` : 'Сүүлийн захиалгууд'}
+            {q ? `“${q}” — ${rows.length} booking(s)` : 'Recent bookings'}
           </p>
           <div className='max-h-[65vh] divide-y overflow-y-auto'>
             {rows.map((b) => (
@@ -108,7 +108,7 @@ export function AgencyManageBookings() {
             ))}
             {!rows.length && (
               <p className='text-muted-foreground p-8 text-center text-sm'>
-                {list.isLoading ? 'Хайж байна…' : 'Захиалга олдсонгүй.'}
+                {list.isLoading ? 'Searching…' : 'No bookings found.'}
               </p>
             )}
           </div>
@@ -118,7 +118,7 @@ export function AgencyManageBookings() {
           <BookingDetail key={selected.id} booking={selected} />
         ) : (
           <div className='fm-panel text-muted-foreground flex items-center justify-center p-16 text-sm'>
-            Захиалга сонгоно уу
+            Select a booking
           </div>
         )}
       </div>
@@ -163,21 +163,21 @@ function BookingDetail({ booking: b }: { booking: AgencyBooking }) {
     <StepCard
       n={10}
       title={`PNR ${b.pnr}`}
-      subtitle={`Үүсгэсэн: ${formatDateTime(b.created_at)}${b.created_by ? ` · ${b.created_by}` : ''}`}
+      subtitle={`Created: ${formatDateTime(b.created_at)}${b.created_by ? ` · ${b.created_by}` : ''}`}
       actions={<StatusPill status={b.status} />}
       hints={[
-        'Hold захиалгын тийзийг TL-ээс өмнө бичнэ',
-        'Зорчигч цуцлахад тийзийн үнэ дансанд буцна',
-        'E-ticket-ийг PDF-ээр татах эсвэл и-мэйлээр илгээх',
-        'Нэр оруулах хугацаа дууссан бол airline-тай холбогдоно',
+        'Ticket a booking on hold before its TL',
+        'Cancelling a passenger refunds the ticket to the account',
+        'Download the e-ticket as PDF or email it',
+        'After the names deadline, contact the airline',
       ]}
     >
       <div className='grid gap-3 sm:grid-cols-3'>
-        <Info label='Холбоо барих' value={[b.contact_phone, b.contact_email].filter(Boolean).join(' · ') || '—'} />
-        <Info label='Нийт дүн' value={formatMoney(total, currency)} mono />
+        <Info label='Contact' value={[b.contact_phone, b.contact_email].filter(Boolean).join(' · ') || '—'} />
+        <Info label='Total' value={formatMoney(total, currency)} mono />
         <Info
-          label='Тийз бичих хугацаа (TL)'
-          value={b.ticketing_deadline_at ? formatDateTime(b.ticketing_deadline_at) : issued ? 'Бичигдсэн' : '—'}
+          label='Ticket time limit (TL)'
+          value={b.ticketing_deadline_at ? formatDateTime(b.ticketing_deadline_at) : issued ? 'Ticketed' : '—'}
           mono
         />
       </div>
@@ -185,12 +185,12 @@ function BookingDetail({ booking: b }: { booking: AgencyBooking }) {
       {b.status === 'on_hold' && (
         <div className='flex flex-wrap items-center justify-between gap-3 rounded-xl border border-amber-500/40 bg-amber-500/5 p-3 text-sm'>
           <span>
-            Тийз бичигдээгүй байна. <b className='font-mono'>{formatDateTime(b.ticketing_deadline_at)}</b> хүртэл бичихгүй бол
-            цуцлагдана.
+            Not ticketed yet. If not ticketed by <b className='font-mono'>{formatDateTime(b.ticketing_deadline_at)}</b> it is
+            cancelled.
           </span>
           <Button className='gap-1.5' disabled={issue.isPending} onClick={() => issue.mutate()}>
             {issue.isPending ? <Loader2 className='size-4 animate-spin' /> : <Ticket className='size-4' />}
-            Тийз бичих · {formatMoney(total, currency)}
+            Issue tickets · {formatMoney(total, currency)}
           </Button>
         </div>
       )}
@@ -234,7 +234,7 @@ function BookingDetail({ booking: b }: { booking: AgencyBooking }) {
                       onClick={() => setCancelling(p)}
                     >
                       <XCircle className='size-3.5' />
-                      Цуцлах
+                      Cancel
                     </Button>
                   )}
                 </div>
@@ -248,8 +248,8 @@ function BookingDetail({ booking: b }: { booking: AgencyBooking }) {
                   <span>
                     {s.cabin_class}/{s.fare_class ?? '-'}
                   </span>
-                  <span>Тийз: {s.ticket_number ?? '—'}</span>
-                  {s.seat_number && <span>Суудал: {s.seat_number}</span>}
+                  <span>Ticket: {s.ticket_number ?? '—'}</span>
+                  {s.seat_number && <span>Seat: {s.seat_number}</span>}
                   <span className='uppercase'>{s.status.replace('_', ' ')}</span>
                   <span className='ms-auto'>{formatMoney(s.total_amount, s.currency ?? '')}</span>
                 </div>
@@ -263,9 +263,9 @@ function BookingDetail({ booking: b }: { booking: AgencyBooking }) {
         <ConfirmDialog
           open
           onOpenChange={(o) => !o && setCancelling(null)}
-          title='Зорчигч цуцлах уу?'
-          desc={`${cancelling.name} — PNR ${b.pnr}. Суудал квотод буцаж, тийзийн үнэ дансанд буцаагдана.`}
-          confirmText='Цуцлах'
+          title='Cancel the passenger?'
+          desc={`${cancelling.name} — PNR ${b.pnr}. The seat goes back to the quota and the ticket price back to the account.`}
+          confirmText='Cancel passenger'
           destructive
           isLoading={cancel.isPending}
           handleConfirm={() => cancel.mutate(cancelling.id)}

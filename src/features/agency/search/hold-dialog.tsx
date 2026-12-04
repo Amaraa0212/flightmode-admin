@@ -88,7 +88,7 @@ export function HoldDialog({
       maxWidth='md'
       className='p-1'
       submitButton={{
-        text: `${seats} суудал hold хийх`,
+        text: `Hold ${seats} seat(s)`,
         onClick: () => save.mutate(),
         loading: save.isPending,
         disabled: !cabin || seats < 1 || seats > max || (needsFare && !fareId),
@@ -108,7 +108,7 @@ export function HoldDialog({
                 className='h-8 text-xs'
                 onClick={() => pickCabin(c.cabin_class)}
               >
-                {c.cabin_class} {CABIN[c.cabin_class]} · {c.remaining} үлдсэн
+                {c.cabin_class} {CABIN[c.cabin_class]} · {c.remaining} left
               </Button>
             ))}
           </div>
@@ -116,7 +116,7 @@ export function HoldDialog({
 
         {needsFare && (
           <div className='grid gap-1.5'>
-            <Label>Тариф</Label>
+            <Label>Fare</Label>
             <div className='grid gap-1.5'>
               {fares.map((f) => (
                 <button
@@ -146,7 +146,7 @@ export function HoldDialog({
               ))}
               {!fares.length && (
                 <p className='text-muted-foreground text-xs'>
-                  Энэ cabin-д үлдсэн тариф алга
+                  No fares left in this cabin
                 </p>
               )}
             </div>
@@ -154,7 +154,7 @@ export function HoldDialog({
         )}
 
         <div className='grid gap-1.5'>
-          <Label htmlFor='hold-seats'>Суудлын тоо</Label>
+          <Label htmlFor='hold-seats'>Seats</Label>
           <Input
             id='hold-seats'
             type='number'
@@ -167,8 +167,8 @@ export function HoldDialog({
             className='w-28'
           />
           <p className='text-muted-foreground text-xs'>
-            Дээд тал нь {max}. Hold хийхэд мөнгө хасагдахгүй — нэр оруулж тийз
-            бичихэд данснаас хасагдана.
+            At most {max}. Holding charges nothing — the account is charged when the names
+            are entered and ticketed.
           </p>
         </div>
       </div>

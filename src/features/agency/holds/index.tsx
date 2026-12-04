@@ -82,13 +82,13 @@ export function AgencyHolds() {
   return (
     <Main className='flex flex-1 flex-col gap-4 sm:gap-6'>
       <PageHeader
-        title='Hold-ууд'
-        description='Hold хийсэн суудлууд. Мөрөөс “Нэр оруулах” дарж зорчигчдыг оруулахад тийз бичигдэж, үнэ нь данснаас хасагдана.'
+        title='Holds'
+        description='Seats on hold. “Enter names” on a row adds the passengers; they are ticketed and charged to the account.'
         actions={
           <Button asChild size='sm' className='h-8 gap-2'>
             <Link to='/agency/search'>
               <Search className='size-4' />
-              Нислэг хайх
+              Search flights
             </Link>
           </Button>
         }
@@ -97,7 +97,7 @@ export function AgencyHolds() {
       <BalanceStrip />
 
       <Panel
-        title={status === 'active' ? 'Идэвхтэй hold' : 'Бүх hold'}
+        title={status === 'active' ? 'Active holds' : 'All holds'}
         subtitle={`${holds.length} hold`}
         actions={
           <div className='flex gap-1.5'>
@@ -109,7 +109,7 @@ export function AgencyHolds() {
                 className='h-7 text-xs'
                 onClick={() => navigate({ search: { status: s } })}
               >
-                {s === 'active' ? 'Идэвхтэй' : 'Бүгд'}
+                {s === 'active' ? 'Active' : 'All'}
               </Button>
             ))}
           </div>
@@ -118,12 +118,12 @@ export function AgencyHolds() {
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHead>Нислэг</TableHead>
-              <TableHead>Cabin / тариф</TableHead>
-              <TableHead className='text-end'>Нэгж үнэ</TableHead>
-              <TableHead className='text-end'>Нэртэй / hold</TableHead>
+              <TableHead>Flight</TableHead>
+              <TableHead>Cabin / fare</TableHead>
+              <TableHead className='text-end'>Unit price</TableHead>
+              <TableHead className='text-end'>Named / held</TableHead>
               <TableHead>TKT deadline</TableHead>
-              <TableHead className='text-end'>Үйлдэл</TableHead>
+              <TableHead className='text-end'>Actions</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -160,12 +160,12 @@ export function AgencyHolds() {
                     <b>{h.usage.named}</b> / {h.seats}
                     {open && h.usage.remaining > 0 && (
                       <p className='text-xs text-emerald-600 dark:text-emerald-400'>
-                        {h.usage.remaining} нэргүй
+                        {h.usage.remaining} without names
                       </p>
                     )}
                     {h.status !== 'active' && (
                       <p className='text-muted-foreground text-xs'>
-                        цуцлагдсан
+                        cancelled
                       </p>
                     )}
                   </TableCell>
@@ -188,7 +188,7 @@ export function AgencyHolds() {
                         onClick={() => setNaming(h)}
                       >
                         <UserPlus className='size-3.5' />
-                        Нэр оруулах
+                        Enter names
                       </Button>
                       {h.status === 'active' && (
                         <Button
@@ -198,7 +198,7 @@ export function AgencyHolds() {
                           onClick={() => setReleasing(h)}
                         >
                           <X className='size-3.5' />
-                          Цуцлах
+                          Cancel
                         </Button>
                       )}
                     </div>
@@ -209,8 +209,8 @@ export function AgencyHolds() {
             {!holds.length && (
               <EmptyRow colSpan={6}>
                 {query.isLoading
-                  ? 'Ачаалж байна…'
-                  : 'Hold алга. “Нислэг хайх”-аас огноо сонгож hold хийнэ.'}
+                  ? 'Loading…'
+                  : 'No holds. Pick a date in “Search flights” to hold seats.'}
               </EmptyRow>
             )}
           </TableBody>
@@ -226,9 +226,9 @@ export function AgencyHolds() {
         <ConfirmDialog
           open
           onOpenChange={(o) => !o && setReleasing(null)}
-          title='Hold цуцлах уу?'
-          desc={`${releasing.flight_number}: нэр ороогүй ${releasing.usage.remaining} суудал чөлөөлөгдөнө. Нэр орсон зорчигчид хэвээр үлдэнэ.`}
-          confirmText='Цуцлах'
+          title='Cancel the hold?'
+          desc={`${releasing.flight_number}: the ${releasing.usage.remaining} seat(s) without names are released. Named passengers stay.`}
+          confirmText='Cancel hold'
           destructive
           isLoading={release.isPending}
           handleConfirm={() => release.mutate(releasing.id)}

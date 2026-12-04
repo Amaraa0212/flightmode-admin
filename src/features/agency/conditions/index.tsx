@@ -37,8 +37,8 @@ export function AgencyConditions() {
   return (
     <Main className='flex flex-1 flex-col gap-4 sm:gap-6'>
       <PageHeader
-        title='Тээвэрлэлтийн нөхцөл'
-        description='E-ticket-ийн толгой "Агент" үед тийзний доор гарна. Хоосон бол airline-ий нөхцөл гарна.'
+        title='Conditions of carriage'
+        description='Printed under the e-ticket when its header is “Agency”. Empty: the airline’s conditions are printed.'
         actions={
           data?.can_update && (
             <Button
@@ -48,7 +48,7 @@ export function AgencyConditions() {
               onClick={() => save.mutate()}
             >
               <Save className='size-4' />
-              Хадгалах
+              Save
             </Button>
           )
         }
@@ -57,28 +57,28 @@ export function AgencyConditions() {
         <div className='grid gap-4 lg:grid-cols-2'>
           {data?.can_update && (
             <div className='fm-panel space-y-2 p-4'>
-              <p className='fm-label'>Засварлах</p>
+              <p className='fm-label'>Edit</p>
               <MarkdownToolbarEditor
                 value={body}
                 onChange={setDraft}
-                placeholder='# Тээвэрлэлтийн нөхцөл'
+                placeholder='# Conditions of carriage'
               />
               {data.updated_at && (
                 <p className='text-muted-foreground text-xs'>
-                  Сүүлд хадгалсан{' '}
+                  Last saved{' '}
                   {formatDate(data.updated_at, 'YYYY-MM-DD HH:mm')}
                 </p>
               )}
             </div>
           )}
           <div className='fm-panel space-y-2 p-4'>
-            <p className='fm-label'>Харагдах байдал</p>
+            <p className='fm-label'>Preview</p>
             {body.trim() ? (
               <MarkdownPreview value={body} />
             ) : (
               <p className='text-muted-foreground text-sm'>
-                Агентлагийн нөхцөл оруулаагүй — e-ticket дээр airline-ий
-                тээвэрлэлтийн нөхцөл гарна.
+                No agency conditions yet — the e-ticket shows the airline's
+                conditions of carriage.
               </p>
             )}
           </div>

@@ -82,7 +82,7 @@ export function PassengersDialog({ quota, onClose }: { quota: AgencyQuota | null
     mutationFn: async ({ p, kind }: { p: AgencyPassenger; kind: 'pdf' | 'print' | 'email' }) => {
       if (kind === 'pdf') return agencyPortalService.downloadEticket(p.id, ticketFile(p), eticket)
       if (kind === 'print') return printEticket(p, eticket)
-      const email = window.prompt('И-мэйл хаяг (хоосон бол зорчигчийн / захиалгын и-мэйл рүү илгээнэ)', '')
+      const email = window.prompt('Email address (empty: the passenger / booking email)', '')
       if (email === null) return
       toast.success((await agencyPortalService.emailEticket(p.id, email.trim(), eticket)).message)
     },
@@ -127,8 +127,8 @@ export function PassengersDialog({ quota, onClose }: { quota: AgencyQuota | null
           </DialogTitle>
           <DialogDescription>
             {quota &&
-              `${quota.used} зарагдсан${quota.held ? ` · ${quota.held} hold` : ''} · ${quota.remaining} үлдсэн / ${quota.seats || '∞'}`}
-            {' · HK = TL-HOLD (тийз бичигдээгүй), OK = тийз бичигдсэн, WL = хүлээлгийн жагсаалт'}
+              `${quota.used} sold${quota.held ? ` · ${quota.held} held` : ''} · ${quota.remaining} left / ${quota.seats || '∞'}`}
+            {' · HK = TL-HOLD (not ticketed), OK = ticketed, WL = waitlist'}
             {query && ` · ${rows.length} found`}
           </DialogDescription>
         </DialogHeader>
@@ -142,7 +142,7 @@ export function PassengersDialog({ quota, onClose }: { quota: AgencyQuota | null
             onClick={() => zip.mutate()}
           >
             {zip.isPending ? <Loader2 className='size-3.5 animate-spin' /> : <FileArchive className='size-3.5' />}
-            Сонгосон {selected.length} e-ticket ZIP татах
+            Download {selected.length} selected e-ticket(s) as ZIP
           </Button>
         </div>
         <div className='relative'>
@@ -150,7 +150,7 @@ export function PassengersDialog({ quota, onClose }: { quota: AgencyQuota | null
           <Input
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder='Нэр, PNR, паспорт, тасалбар эсвэл утсаар хайх'
+            placeholder='Search name, PNR, passport, ticket or phone'
             className='h-9 ps-9'
             autoFocus
           />
@@ -162,7 +162,7 @@ export function PassengersDialog({ quota, onClose }: { quota: AgencyQuota | null
             </div>
           ) : rows.length === 0 ? (
             <p className='text-muted-foreground py-8 text-center text-sm'>
-              {data.length ? `"${query}" — олдсонгүй.` : 'No passengers on this quota yet.'}
+              {data.length ? `"${query}" — not found.` : 'No passengers on this quota yet.'}
             </p>
           ) : (
             <table className='w-full text-sm'>
@@ -173,7 +173,7 @@ export function PassengersDialog({ quota, onClose }: { quota: AgencyQuota | null
                       checked={allChecked}
                       disabled={ticketedRows.length === 0}
                       onCheckedChange={(v) => toggle(ticketedRows.map((p) => p.id), v === true)}
-                      aria-label='Тийз бичигдсэн бүх зорчигчийг сонгох'
+                      aria-label='Select every ticketed passenger'
                     />
                   </th>
                   <th className='py-2 pe-3'>PNR</th>
@@ -182,9 +182,9 @@ export function PassengersDialog({ quota, onClose }: { quota: AgencyQuota | null
                   <th className='pe-3'>Document</th>
                   <th className='pe-3'>Ticket</th>
                   <th className='pe-3'>Phone</th>
-                  <th className='pe-3'>Бичсэн</th>
+                  <th className='pe-3'>Issued by</th>
                   <th className='pe-3'>Status</th>
-                  <th className='text-end'>Үйлдэл</th>
+                  <th className='text-end'>Actions</th>
                 </tr>
               </thead>
               <tbody>
@@ -198,13 +198,13 @@ export function PassengersDialog({ quota, onClose }: { quota: AgencyQuota | null
                           checked={checked.has(p.id)}
                           disabled={!ticketed}
                           onCheckedChange={(v) => toggle([p.id], v === true)}
-                          aria-label={`${p.name} сонгох`}
+                          aria-label={`Select ${p.name}`}
                         />
                       </td>
                       <td className='text-brand py-1.5 pe-3 font-mono font-semibold'>
                         {code === 'HK' ? <span className='text-muted-foreground font-normal'>—</span> : p.pnr}
                         {p.linked_pnr && (
-                          <span className='text-muted-foreground block text-[11px] font-normal' title='Open jaw: нөгөө airline-ий PNR'>
+                          <span className='text-muted-foreground block text-[11px] font-normal' title="Open jaw: the other airline's PNR">
                             ↔ {p.linked_pnr}
                           </span>
                         )}
@@ -240,7 +240,7 @@ export function PassengersDialog({ quota, onClose }: { quota: AgencyQuota | null
                               onClick={() => issue.mutate(p.booking_id)}
                             >
                               <Ticket className='size-3.5' />
-                              Тийз бичих
+                              Issue ticket
                             </Button>
                           )}
                         </div>
@@ -251,7 +251,7 @@ export function PassengersDialog({ quota, onClose }: { quota: AgencyQuota | null
                             size='icon'
                             variant='ghost'
                             className='size-7'
-                            title='Засах'
+                            title='Edit'
                             disabled={code === 'XX' || AT_AIRPORT.includes(p.status)}
                             onClick={() => setEditing(p.id)}
                           >
@@ -261,7 +261,7 @@ export function PassengersDialog({ quota, onClose }: { quota: AgencyQuota | null
                             size='icon'
                             variant='ghost'
                             className='size-7'
-                            title={ticketed ? 'E-ticket PDF татах' : 'Тийз бичигдээгүй'}
+                            title={ticketed ? 'Download e-ticket PDF' : 'Not ticketed'}
                             disabled={!ticketed || ticketAction.isPending}
                             onClick={() => ticketAction.mutate({ p, kind: 'pdf' })}
                           >
@@ -271,7 +271,7 @@ export function PassengersDialog({ quota, onClose }: { quota: AgencyQuota | null
                             size='icon'
                             variant='ghost'
                             className='size-7'
-                            title={ticketed ? 'E-ticket хэвлэх' : 'Тийз бичигдээгүй'}
+                            title={ticketed ? 'Print e-ticket' : 'Not ticketed'}
                             disabled={!ticketed || ticketAction.isPending}
                             onClick={() => ticketAction.mutate({ p, kind: 'print' })}
                           >
@@ -281,7 +281,7 @@ export function PassengersDialog({ quota, onClose }: { quota: AgencyQuota | null
                             size='icon'
                             variant='ghost'
                             className='size-7'
-                            title={ticketed ? 'E-ticket и-мэйлээр илгээх' : 'Тийз бичигдээгүй'}
+                            title={ticketed ? 'Email e-ticket' : 'Not ticketed'}
                             disabled={!ticketed || ticketAction.isPending}
                             onClick={() => ticketAction.mutate({ p, kind: 'email' })}
                           >
