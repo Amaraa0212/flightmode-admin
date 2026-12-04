@@ -25,7 +25,7 @@ import {
 export function CountrySelect({
   value,
   onChange,
-  placeholder = 'Улс сонгох',
+  placeholder = 'Select country',
   className,
   invalid,
 }: {
@@ -82,9 +82,9 @@ export function CountrySelect({
               : 0
           }
         >
-          <CommandInput placeholder='Хайх (MN, Mongolia)…' />
+          <CommandInput placeholder='Search (MN, Mongolia)…' />
           <CommandList className='max-h-64'>
-            <CommandEmpty>Олдсонгүй</CommandEmpty>
+            <CommandEmpty>Nothing found</CommandEmpty>
             <CommandGroup>
               {countries.map((c) => (
                 <CommandItem

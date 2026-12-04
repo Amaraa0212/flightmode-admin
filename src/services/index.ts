@@ -181,4 +181,6 @@ export {
   type AgencyRights,
   type AgencySeatMap,
   type AgencySeatPassenger,
+  type AgencyReportFlight,
+  type AgencyStationRow,
 } from './api/agency/agency-portal.service'

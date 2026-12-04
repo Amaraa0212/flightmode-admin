@@ -56,15 +56,15 @@ export function AddToBookingDialog({
     <BaseDialog
       open
       onOpenChange={(open) => !open && onClose()}
-      title={`PNR ${booking.pnr} — зорчигч нэмэх`}
-      description={`Ижил нислэг, квот, cabin. Квотод ${quota.remaining} суудал үлдсэн${
+      title={`PNR ${booking.pnr} — add passengers`}
+      description={`Same flight, quota and cabin. ${quota.remaining} seat(s) left on the quota${
         quota.infants_left !== null && quota.infants_left !== undefined
           ? `, INF ${quota.infants_left}`
           : ''
       }.`}
       maxWidth='3xl'
       submitButton={{
-        text: `Нэмэх (${rows.fields.length} зорчигч)`,
+        text: `Add (${rows.fields.length} passenger(s))`,
         onClick: form.handleSubmit((v) => save.mutate(v)),
         loading: save.isPending,
         disabled: tooMany,
@@ -92,11 +92,11 @@ export function AddToBookingDialog({
           onClick={() => rows.append(blank(cabin))}
         >
           <Plus className='size-4' />
-          Дахин зорчигч нэмэх
+          Add another passenger
         </Button>
         {tooMany && (
           <p className='text-destructive text-xs'>
-            Квот дүүрсэн: {quota.remaining} суудал л үлдсэн.
+            Quota full: only {quota.remaining} seat(s) left.
           </p>
         )}
       </div>

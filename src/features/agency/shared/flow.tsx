@@ -5,18 +5,18 @@ import { cn } from '@/lib/utils'
 
 /** The agent's reservation flow, in the order the agent works through it */
 export const FLOW = [
-  { n: 1, title: 'Нүүр', hint: 'Өдрөө эхлүүлэх' },
-  { n: 2, title: 'Нислэг хайх', hint: 'Форм эсвэл команд' },
-  { n: 3, title: 'Нислэг сонгох', hint: 'Харьцуулж сонгох' },
-  { n: 4, title: 'Анги, тариф', hint: 'Маршрут баталгаажуулах' },
-  { n: 5, title: 'Зорчигч', hint: 'Паспортоор бөглөх' },
-  { n: 6, title: 'Үнэ шалгах', hint: 'Тарифын задаргаа' },
-  { n: 7, title: 'PNR үүсгэх', hint: 'Захиалга хадгалах' },
-  { n: 8, title: 'Тийз бичих', hint: 'Төлбөр, баталгаа' },
-  { n: 9, title: 'Баталгаажуулалт', hint: 'E-ticket илгээх' },
-  { n: 10, title: 'Захиалга удирдах', hint: 'PNR хайх, өөрчлөх' },
-  { n: 11, title: 'Сануулга', hint: 'TL, хугацаа' },
-  { n: 12, title: 'Дуусгах', hint: 'Дахин захиалах' },
+  { n: 1, title: 'Home', hint: 'Start the day' },
+  { n: 2, title: 'Search flights', hint: 'Form or command' },
+  { n: 3, title: 'Select a flight', hint: 'Compare and pick' },
+  { n: 4, title: 'Class & fare', hint: 'Confirm the itinerary' },
+  { n: 5, title: 'Passengers', hint: 'Fill in by passport' },
+  { n: 6, title: 'Price check', hint: 'Fare breakdown' },
+  { n: 7, title: 'Create PNR', hint: 'Save the booking' },
+  { n: 8, title: 'Ticketing', hint: 'Payment, confirmation' },
+  { n: 9, title: 'Confirmation', hint: 'Send e-tickets' },
+  { n: 10, title: 'Manage bookings', hint: 'Find and change a PNR' },
+  { n: 11, title: 'Reminders', hint: 'TL, deadlines' },
+  { n: 12, title: 'Finish', hint: 'Book again' },
 ] as const
 
 /** Numbered circle of a flow step */
@@ -154,10 +154,10 @@ export function FlowMap() {
 
 /** Booking status as the agent reads it (airline status codes) */
 export const BOOKING_STATUS: Record<string, { code: string; label: string; className: string }> = {
-  confirmed: { code: 'TKT', label: 'Тийз бичигдсэн', className: 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-400' },
-  on_hold: { code: 'HK', label: 'Hold — тийз бичээгүй', className: 'bg-amber-500/10 text-amber-700 dark:text-amber-400' },
-  waitlisted: { code: 'HL', label: 'Хүлээлгийн жагсаалт', className: 'bg-sky-500/10 text-sky-700 dark:text-sky-400' },
-  cancelled: { code: 'XX', label: 'Цуцлагдсан', className: 'bg-muted text-muted-foreground' },
+  confirmed: { code: 'TKT', label: 'Ticketed', className: 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-400' },
+  on_hold: { code: 'HK', label: 'On hold — not ticketed', className: 'bg-amber-500/10 text-amber-700 dark:text-amber-400' },
+  waitlisted: { code: 'HL', label: 'Waitlist', className: 'bg-sky-500/10 text-sky-700 dark:text-sky-400' },
+  cancelled: { code: 'XX', label: 'Cancelled', className: 'bg-muted text-muted-foreground' },
 }
 
 export function StatusPill({ status }: { status: string }) {

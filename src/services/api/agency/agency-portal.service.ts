@@ -1,6 +1,8 @@
 import type { SeatMapLayout } from '../../types/fleet/aircraft.types'
 import type { ListParams } from '../../types/shared/common.types'
 import { toLayout } from '../fleet/seat-map.service'
+import { api } from '@/config/api'
+import { useAuthStore } from '@/stores/auth-store'
 import { action, client, ok, saveBlob, type ApiData } from '../shared/client'
 
 /*
@@ -163,7 +165,7 @@ const toQuota = (a: ApiQuota): AgencyQuota => ({
   cabin_usage: (a.usage?.cabins ?? [])
     .map(
       (c) =>
-        `${c.cabin_class}: ${c.used} зарагдсан, ${c.held} hold, ${c.remaining} үлдсэн / ${c.seats}`
+        `${c.cabin_class}: ${c.used} sold, ${c.held} held, ${c.remaining} left / ${c.seats}`
     )
     .join('\n'),
   cabin_classes: Object.entries(a.cabins ?? {})
@@ -376,6 +378,34 @@ const passengerBody = (p: AgencyBookingPassenger) => ({
     : undefined,
 })
 
+/** A flight the agency has quota on, with its own passengers (Reports) */
+export type AgencyReportFlight = {
+  id: number
+  flight_number: string
+  route: string
+  departure_at: string
+  status: string
+  passengers: number
+}
+
+/** Station report row: a departed flight with the agency's passengers and bags */
+export type AgencyStationRow = {
+  flight_id: number
+  flight_number: string
+  route: string
+  departure_at: string
+  status: string
+  off_block_at: string | null
+  takeoff_at: string | null
+  estimated_arrival_at: string | null
+  delay_reason: string | null
+  booked: number
+  flown: number
+  no_show: number
+  baggage_pieces: number
+  baggage_weight_kg: number
+}
+
 export const agencyPortalService = {
   /** Excel / CSV passenger list of a quota (one PNR per row); replace = cancel the quota's passengers first */
   importPassengers: (
@@ -438,16 +468,73 @@ export const agencyPortalService = {
       toSeatMap
     ),
 
-  /** status: '' (upcoming) | 'past' (last 3 months) */
-  quotas: async (params: ListParams & { status?: string | string[] } = {}) => {
+  /** Reports: flights of the agency's quotas in the period */
+  reportFlights: async (from?: string, to?: string) =>
+    ok(
+      (
+        await client.get<ApiData<AgencyReportFlight[]>>(
+          '/agency/reports/flights',
+          { from, to }
+        )
+      ).data
+    ),
+
+  /** Reports: departed flights with the agency's passengers and bags */
+  stationReport: async (from?: string, to?: string) =>
+    ok(
+      (
+        await client.get<ApiData<AgencyStationRow[]>>(
+          '/agency/reports/station',
+          { from, to }
+        )
+      ).data
+    ),
+
+  /** Reports: PNL telex of a flight with the agency's passengers only */
+  pnl: async (flightId: number) => {
+    const token = useAuthStore.getState().auth.token
+    const res = await fetch(
+      `${api.base}/agency/reports/flights/${flightId}/pnl`,
+      {
+        headers: {
+          Accept: 'text/plain',
+          ...(token ? { Authorization: `Bearer ${token}` } : {}),
+        },
+      }
+    )
+    if (!res.ok)
+      throw new Error(
+        res.status === 403
+          ? 'You do not have permission for this.'
+          : 'PNL is not available'
+      )
+    const filename =
+      /filename="?([^";]+)"?/.exec(
+        res.headers.get('Content-Disposition') ?? ''
+      )?.[1] ?? `PNL-${flightId}.txt`
+    return ok({ text: await res.text(), filename })
+  },
+
+  /** status: '' (upcoming) | 'past' (last 3 months); sort: departure 'asc' | 'desc' */
+  quotas: async (
+    params: ListParams & {
+      status?: string | string[]
+      sort?: string | string[]
+    } = {}
+  ) => {
     const status = Array.isArray(params.status)
       ? params.status[0]
       : params.status
+    // a faceted filter hands a list: the last one picked wins
+    const sort = Array.isArray(params.sort)
+      ? params.sort[params.sort.length - 1]
+      : params.sort
     const res = await client.get<{
       data: ApiQuota[]
       meta?: { total: number }
     }>('/agency/allocations', {
       status: status || undefined,
+      sort: sort || undefined,
       page: params.current ?? 1,
       per_page: params.pageSize ?? 20,
     })

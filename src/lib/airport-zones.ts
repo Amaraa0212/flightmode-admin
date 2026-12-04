@@ -31,6 +31,12 @@ export function useAirportZones() {
 export const originOf = (route?: string | null) =>
   route?.match(/\b[A-Z]{3}\b/)?.[0]
 
+/** The arrival airport of a route: the last code in "UBN-PQC" */
+export const destinationOf = (route?: string | null) => {
+  const codes = route?.match(/\b[A-Z]{3}\b/g)
+  return codes?.[codes.length - 1]
+}
+
 /**
  * A UTC moment at an airport's clock, e.g. airportTime("2026-11-21T06:40:00Z", "UBN") → "2026-11-21 14:40".
  * Format tokens: YYYY MM DD HH mm. Without a known airport: the browser's clock.

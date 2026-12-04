@@ -28,6 +28,7 @@ import { Route as AuthenticatedAgencyBookingsIndexRouteImport } from './routes/_
 import { Route as AuthenticatedAgencyConditionsIndexRouteImport } from './routes/_authenticated/agency/conditions/index'
 import { Route as AuthenticatedAgencyHoldsIndexRouteImport } from './routes/_authenticated/agency/holds/index'
 import { Route as AuthenticatedAgencyQuotasIndexRouteImport } from './routes/_authenticated/agency/quotas/index'
+import { Route as AuthenticatedAgencyReportsIndexRouteImport } from './routes/_authenticated/agency/reports/index'
 import { Route as AuthenticatedAgencySearchIndexRouteImport } from './routes/_authenticated/agency/search/index'
 import { Route as AuthenticatedCompanyAgenciesIndexRouteImport } from './routes/_authenticated/company/agencies/index'
 import { Route as AuthenticatedCompanyAgencyAccessIndexRouteImport } from './routes/_authenticated/company/agency-access/index'
@@ -178,6 +179,12 @@ const AuthenticatedAgencyQuotasIndexRoute =
   AuthenticatedAgencyQuotasIndexRouteImport.update({
     id: '/agency/quotas/',
     path: '/agency/quotas/',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedAgencyReportsIndexRoute =
+  AuthenticatedAgencyReportsIndexRouteImport.update({
+    id: '/agency/reports/',
+    path: '/agency/reports/',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
 const AuthenticatedAgencySearchIndexRoute =
@@ -476,6 +483,7 @@ export interface FileRoutesByFullPath {
   '/agency/conditions/': typeof AuthenticatedAgencyConditionsIndexRoute
   '/agency/holds/': typeof AuthenticatedAgencyHoldsIndexRoute
   '/agency/quotas/': typeof AuthenticatedAgencyQuotasIndexRoute
+  '/agency/reports/': typeof AuthenticatedAgencyReportsIndexRoute
   '/agency/search/': typeof AuthenticatedAgencySearchIndexRoute
   '/company/agencies/': typeof AuthenticatedCompanyAgenciesIndexRoute
   '/company/agency-access/': typeof AuthenticatedCompanyAgencyAccessIndexRoute
@@ -542,6 +550,7 @@ export interface FileRoutesByTo {
   '/agency/conditions': typeof AuthenticatedAgencyConditionsIndexRoute
   '/agency/holds': typeof AuthenticatedAgencyHoldsIndexRoute
   '/agency/quotas': typeof AuthenticatedAgencyQuotasIndexRoute
+  '/agency/reports': typeof AuthenticatedAgencyReportsIndexRoute
   '/agency/search': typeof AuthenticatedAgencySearchIndexRoute
   '/company/agencies': typeof AuthenticatedCompanyAgenciesIndexRoute
   '/company/agency-access': typeof AuthenticatedCompanyAgencyAccessIndexRoute
@@ -610,6 +619,7 @@ export interface FileRoutesById {
   '/_authenticated/agency/conditions/': typeof AuthenticatedAgencyConditionsIndexRoute
   '/_authenticated/agency/holds/': typeof AuthenticatedAgencyHoldsIndexRoute
   '/_authenticated/agency/quotas/': typeof AuthenticatedAgencyQuotasIndexRoute
+  '/_authenticated/agency/reports/': typeof AuthenticatedAgencyReportsIndexRoute
   '/_authenticated/agency/search/': typeof AuthenticatedAgencySearchIndexRoute
   '/_authenticated/company/agencies/': typeof AuthenticatedCompanyAgenciesIndexRoute
   '/_authenticated/company/agency-access/': typeof AuthenticatedCompanyAgencyAccessIndexRoute
@@ -678,6 +688,7 @@ export interface FileRouteTypes {
     | '/agency/conditions/'
     | '/agency/holds/'
     | '/agency/quotas/'
+    | '/agency/reports/'
     | '/agency/search/'
     | '/company/agencies/'
     | '/company/agency-access/'
@@ -744,6 +755,7 @@ export interface FileRouteTypes {
     | '/agency/conditions'
     | '/agency/holds'
     | '/agency/quotas'
+    | '/agency/reports'
     | '/agency/search'
     | '/company/agencies'
     | '/company/agency-access'
@@ -811,6 +823,7 @@ export interface FileRouteTypes {
     | '/_authenticated/agency/conditions/'
     | '/_authenticated/agency/holds/'
     | '/_authenticated/agency/quotas/'
+    | '/_authenticated/agency/reports/'
     | '/_authenticated/agency/search/'
     | '/_authenticated/company/agencies/'
     | '/_authenticated/company/agency-access/'
@@ -1002,6 +1015,13 @@ declare module '@tanstack/react-router' {
       path: '/agency/quotas'
       fullPath: '/agency/quotas/'
       preLoaderRoute: typeof AuthenticatedAgencyQuotasIndexRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/agency/reports/': {
+      id: '/_authenticated/agency/reports/'
+      path: '/agency/reports'
+      fullPath: '/agency/reports/'
+      preLoaderRoute: typeof AuthenticatedAgencyReportsIndexRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/agency/search/': {
@@ -1342,6 +1362,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedAgencyConditionsIndexRoute: typeof AuthenticatedAgencyConditionsIndexRoute
   AuthenticatedAgencyHoldsIndexRoute: typeof AuthenticatedAgencyHoldsIndexRoute
   AuthenticatedAgencyQuotasIndexRoute: typeof AuthenticatedAgencyQuotasIndexRoute
+  AuthenticatedAgencyReportsIndexRoute: typeof AuthenticatedAgencyReportsIndexRoute
   AuthenticatedAgencySearchIndexRoute: typeof AuthenticatedAgencySearchIndexRoute
   AuthenticatedCompanyAgenciesIndexRoute: typeof AuthenticatedCompanyAgenciesIndexRoute
   AuthenticatedCompanyAgencyAccessIndexRoute: typeof AuthenticatedCompanyAgencyAccessIndexRoute
@@ -1405,6 +1426,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
     AuthenticatedAgencyConditionsIndexRoute,
   AuthenticatedAgencyHoldsIndexRoute: AuthenticatedAgencyHoldsIndexRoute,
   AuthenticatedAgencyQuotasIndexRoute: AuthenticatedAgencyQuotasIndexRoute,
+  AuthenticatedAgencyReportsIndexRoute: AuthenticatedAgencyReportsIndexRoute,
   AuthenticatedAgencySearchIndexRoute: AuthenticatedAgencySearchIndexRoute,
   AuthenticatedCompanyAgenciesIndexRoute:
     AuthenticatedCompanyAgenciesIndexRoute,

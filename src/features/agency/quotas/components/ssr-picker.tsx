@@ -32,7 +32,7 @@ export function SsrPicker({
   return (
     <div className='grid gap-1.5'>
       <span className='text-muted-foreground text-xs font-medium'>
-        SSR (тусгай үйлчилгээ)
+        SSR (special services)
       </span>
       <div className='flex flex-wrap gap-1.5'>
         {options.map((o) => (

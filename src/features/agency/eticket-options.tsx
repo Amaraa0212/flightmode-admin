@@ -63,12 +63,12 @@ export function EticketOptionsBar({
                 : 'text-muted-foreground'
             )}
           >
-            {lang === 'mn' ? 'Монгол' : 'English'}
+            {lang === 'mn' ? 'Mongolian' : 'English'}
           </button>
         ))}
       </div>
       <div className='flex items-center gap-1.5'>
-        <span className='text-muted-foreground'>Толгой:</span>
+        <span className='text-muted-foreground'>Header:</span>
         <div className='flex rounded-md border p-0.5'>
           {(['agency', 'airline'] as const).map((header) => (
             <button
@@ -82,7 +82,7 @@ export function EticketOptionsBar({
                   : 'text-muted-foreground'
               )}
             >
-              {header === 'agency' ? 'Агент' : 'Airline'}
+              {header === 'agency' ? 'Agency' : 'Airline'}
             </button>
           ))}
         </div>
@@ -92,14 +92,14 @@ export function EticketOptionsBar({
           checked={value.fare}
           onCheckedChange={(v) => onChange({ fare: v === true })}
         />
-        Үнийн задаргаатай
+        With price breakdown
       </label>
       <label className='flex items-center gap-1.5'>
         <Checkbox
           checked={value.issued}
           onCheckedChange={(v) => onChange({ issued: v === true })}
         />
-        Тийз бичигдсэн огноотой
+        With issue date
       </label>
     </div>
   )

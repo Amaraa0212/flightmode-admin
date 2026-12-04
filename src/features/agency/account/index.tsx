@@ -31,8 +31,8 @@ export function AgencyAccount() {
   return (
     <Main className='flex flex-1 flex-col gap-4 sm:gap-6'>
       <PageHeader
-        title='Миний данс'
-        description='Airline бүртэй тусдаа данс. Тийз бичихэд үнэ нь хасагдаж, цуцлахад буцна. Цэнэглэлтийг airline хийнэ.'
+        title='My account'
+        description='One account per airline. Ticketing charges it, cancelling refunds it. The airline tops it up.'
       />
 
       <div className='grid gap-4 sm:grid-cols-2 xl:grid-cols-3'>
@@ -60,16 +60,16 @@ export function AgencyAccount() {
         ))}
         {!accounts.isLoading && !list.length && (
           <div className='fm-panel text-muted-foreground p-6 text-sm sm:col-span-2'>
-            Данс нээгдээгүй байна. Airline данс цэнэглэх хүртэл тийз
-            үлдэгдэлгүйгээр бичигдэнэ.
+            No account yet. Until the airline tops it up, tickets are issued
+            without a balance.
           </div>
         )}
       </div>
 
       {selected && (
         <Panel
-          title='Гүйлгээ'
-          subtitle={`${selected.airline?.name ?? ''} · сүүлийн 100`}
+          title='Transactions'
+          subtitle={`${selected.airline?.name ?? ''} · last 100`}
         >
           <TransactionsTable
             rows={transactions.data ?? []}
