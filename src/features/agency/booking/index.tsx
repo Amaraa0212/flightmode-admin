@@ -32,6 +32,7 @@ import {
 } from 'lucide-react'
 import { toast } from 'sonner'
 import { cn } from '@/lib/utils'
+import { InactiveAgencyBadge } from '@/components/inactive-agency-badge'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
@@ -601,7 +602,8 @@ function SearchStep({
               const fare = lowestFare(f, criteria.cabin, criteria.pax)
               const p = farePrice(fare)
               const cabinLeft = f.cabins.find((c) => c.cabin_class === criteria.cabin)?.remaining ?? 0
-              const blocked = !f.is_open_for_names || Math.min(cabinLeft, f.remaining) < criteria.pax
+              const inactive = f.agency_active === false
+              const blocked = inactive || !f.is_open_for_names || Math.min(cabinLeft, f.remaining) < criteria.pax
               return (
                 <div key={f.id} className={cn('flex flex-wrap items-center gap-x-6 gap-y-2 px-4 py-3', blocked && 'opacity-55')}>
                   <div className='flex w-28 items-center gap-2'>
@@ -636,6 +638,9 @@ function SearchStep({
                         {fare?.fare_class ? `${fare.fare_class} class · ` : ''}1 passenger
                       </span>
                     </span>
+                    {inactive && (
+                      <InactiveAgencyBadge title='Your agency is inactive for this airline — contact the airline' />
+                    )}
                     <Button className='h-9 px-5' disabled={blocked} onClick={() => onSelect(f)}>
                       Select
                     </Button>

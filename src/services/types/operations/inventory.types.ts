@@ -41,6 +41,8 @@ export interface InventoryAgency {
   allocation_id: number
   agency_id: number
   agency: string | null
+  /** false: the airline made the agency inactive — it cannot book on the quota */
+  agency_active?: boolean
   /** pool: no seats taken out — seats is a limit (0 = none), available its unnamed holds */
   mode: 'fixed' | 'pool'
   cabin_class: CabinCode

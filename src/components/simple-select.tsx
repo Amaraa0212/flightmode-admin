@@ -17,7 +17,7 @@ export function SimpleSelect({
 }: {
   value?: string
   onValueChange: (value: string) => void
-  items: { label: string; value: string }[]
+  items: { label: string; value: string; disabled?: boolean }[]
   placeholder?: string
   className?: string
 }) {
@@ -28,7 +28,11 @@ export function SimpleSelect({
       </SelectTrigger>
       <SelectContent className='max-h-80'>
         {items.map((item) => (
-          <SelectItem key={item.value} value={item.value}>
+          <SelectItem
+            key={item.value}
+            value={item.value}
+            disabled={item.disabled}
+          >
             {item.label}
           </SelectItem>
         ))}

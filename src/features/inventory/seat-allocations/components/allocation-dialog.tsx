@@ -187,13 +187,15 @@ export function AllocationDialog({
               <SelectValue placeholder='Choose an agency' />
             </SelectTrigger>
             <SelectContent>
-              {agencies
-                .filter((a) => !a.suspended || a.value === agencyId)
-                .map((a) => (
-                  <SelectItem key={a.value} value={a.value}>
-                    {a.label}
-                  </SelectItem>
-                ))}
+              {agencies.map((a) => (
+                <SelectItem
+                  key={a.value}
+                  value={a.value}
+                  disabled={a.disabled}
+                >
+                  {a.label}
+                </SelectItem>
+              ))}
             </SelectContent>
           </Select>
         </div>

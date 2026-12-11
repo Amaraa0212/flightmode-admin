@@ -4,6 +4,7 @@ import type { ResourcePageProps } from '@/components/resource/resource-page'
 import { ScheduleChangeBadge } from '@/features/agency/schedule-change-badge'
 import { AirportTime } from '@/components/airport-time'
 import { originOf } from '@/lib/airport-zones'
+import { InactiveAgencyBadge } from '@/components/inactive-agency-badge'
 
 export const pageConfig: Omit<ResourcePageProps<AgencyQuota, Record<string, never>>, 'search' | 'navigate'> = {
   title: 'My quotas',
@@ -26,6 +27,9 @@ export const pageConfig: Omit<ResourcePageProps<AgencyQuota, Record<string, neve
     col<AgencyQuota>('flight_number', 'Flight', (r) => (
       <div className='flex flex-col items-start gap-1'>
         {brand(r.flight_number)}
+        {r.agency_active === false && (
+          <InactiveAgencyBadge title='Your agency is inactive for this airline — contact the airline' />
+        )}
         {r.is_cancelled && (
           <span className='rounded border border-rose-500/40 bg-rose-500/10 px-1.5 text-[10px] font-bold text-rose-700 uppercase dark:text-rose-300'>
             Cancelled

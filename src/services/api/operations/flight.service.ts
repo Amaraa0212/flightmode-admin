@@ -353,6 +353,7 @@ type ApiAllocation = {
   id: number
   mode?: AllocationMode
   agency: { id: number; name: string }
+  agency_active?: boolean
   outbound_flight: ApiFlight
   return_flight: ApiFlight | null
   seats: number
@@ -377,6 +378,7 @@ export const toAllocation = (a: ApiAllocation): Allocation => ({
   id: a.id,
   mode: a.mode ?? 'fixed',
   agency: a.agency,
+  agency_active: a.agency_active ?? true,
   outbound_flight: flightRef(a.outbound_flight),
   return_flight: a.return_flight?.id ? flightRef(a.return_flight) : null,
   seats: a.seats,

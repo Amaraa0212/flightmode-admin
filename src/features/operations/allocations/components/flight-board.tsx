@@ -13,6 +13,7 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table'
+import { INACTIVE_ROW, InactiveAgencyBadge } from '@/components/inactive-agency-badge'
 import { EmptyRow, Panel } from '@/features/fare-settings/shared'
 import { DistributeDialog } from './distribute-dialog'
 import { MoveSeatsDialog } from './move-seats-dialog'
@@ -154,9 +155,17 @@ function FlightCard({
         </TableHeader>
         <TableBody>
           {quota.allocations.map((a) => (
-            <TableRow key={a.allocation_id}>
+            <TableRow
+              key={a.allocation_id}
+              className={a.agency_active === false ? INACTIVE_ROW : undefined}
+            >
               <TableCell className='font-medium'>
                 {a.agency.name}
+                {a.agency_active === false && (
+                  <span className='ms-2'>
+                    <InactiveAgencyBadge />
+                  </span>
+                )}
                 {a.return_flight_id && (
                   <span className='text-muted-foreground ms-2 text-xs'>
                     round trip

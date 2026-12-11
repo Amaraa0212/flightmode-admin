@@ -5,6 +5,8 @@ import { action, client, ok, type ApiData } from '../shared/client'
 export type BoardAllocation = {
   allocation_id: number
   agency: { id: number; name: string | null }
+  /** false: the airline made the agency inactive — it cannot book on the quota */
+  agency_active?: boolean
   mode: AllocationMode
   /** fixed: its seats; pool: a limit, 0 = none */
   seats: number

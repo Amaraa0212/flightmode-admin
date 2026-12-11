@@ -34,6 +34,7 @@ type ApiQuota = {
   rights?: AgencyRights
   /** the agency's passenger Excel layout */
   import_format?: 'standard' | 'ot'
+  agency_active?: boolean
   usage?: {
     used: number
     held?: number
@@ -92,6 +93,8 @@ export interface AgencyQuota extends Record<string, unknown> {
   seats_open?: boolean
   /** the outbound or the return flight was cancelled */
   is_cancelled?: boolean
+  /** false: the airline made the agency inactive — nothing can be booked on the quota */
+  agency_active?: boolean
   /** outbound (+ return) flight of the quota */
   flights?: { id: number; label: string }[]
 }
@@ -186,6 +189,7 @@ const toQuota = (a: ApiQuota): AgencyQuota => ({
   is_cancelled:
     a.outbound_flight.status === 'cancelled' ||
     a.return_flight?.status === 'cancelled',
+  agency_active: a.agency_active ?? true,
   flights: [
     {
       id: a.outbound_flight.id ?? 0,
@@ -889,12 +893,16 @@ export interface AgencyFlight {
   fares: AgencyFare[]
   names_deadline_at: string | null
   is_open_for_names: boolean
+  /** false: the airline made the agency inactive — nothing can be booked on the quota */
+  agency_active?: boolean
   schedule_changes: AgencyScheduleChanges
 }
 
 export interface AgencyHold {
   id: number
   allocation_id: number
+  /** false: the airline made the agency inactive — nothing can be booked on the quota */
+  agency_active?: boolean
   allocation_fare_id: number | null
   cabin_class: string
   seats: number
@@ -999,6 +1007,7 @@ export const agencyHoldService = {
         fares: a.usage.fares,
         names_deadline_at: a.usage.names_deadline_at,
         is_open_for_names: a.usage.is_open_for_names,
+        agency_active: a.agency_active ?? true,
         schedule_changes: a.schedule_changes ?? NO_CHANGES,
       }))
     )

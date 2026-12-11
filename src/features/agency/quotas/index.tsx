@@ -4,6 +4,7 @@ import { Armchair, FileSpreadsheet, UserPlus, Users } from 'lucide-react'
 import type { AgencyQuota } from '@/services'
 import type { NavigateFn } from '@/hooks/use-table-url-state'
 import { Button } from '@/components/ui/button'
+import { INACTIVE_ROW } from '@/components/inactive-agency-badge'
 import { ResourcePage } from '@/components/resource/resource-page'
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { pageConfig, QUOTA_VIEWS } from './components/config'
@@ -30,6 +31,10 @@ export function AgencyQuotas() {
         search={search}
         navigate={navigate as unknown as NavigateFn}
         onRowClick={setOpen}
+        // the airline made the agency inactive: its quotas can only be looked at
+        rowClassName={(r) =>
+          r.agency_active === false ? INACTIVE_ROW : undefined
+        }
         beforeTable={
           <Tabs
             value={search.status?.[0] ?? 'upcoming'}
@@ -57,9 +62,15 @@ export function AgencyQuotas() {
             <Button
               size='sm'
               className='h-7 gap-1 px-2 text-xs'
-              disabled={!row.is_open_for_names || (row.remaining < 1 && !row.is_waitlist)}
+              disabled={
+                row.agency_active === false ||
+                !row.is_open_for_names ||
+                (row.remaining < 1 && !row.is_waitlist)
+              }
               title={
-                row.checkin_started
+                row.agency_active === false
+                  ? 'Your agency is inactive for this airline — contact the airline'
+                  : row.checkin_started
                   ? 'Check-in is open: passengers can no longer be added'
                   : !row.is_open_for_names
                   ? 'TKT deadline passed'
@@ -80,7 +91,7 @@ export function AgencyQuotas() {
                 size='sm'
                 variant='outline'
                 className='h-7 gap-1 px-2 text-xs'
-                disabled={!row.is_open_for_names}
+                disabled={row.agency_active === false || !row.is_open_for_names}
                 title={
                   row.is_open_for_names
                     ? 'Import passengers from Excel'
@@ -99,7 +110,7 @@ export function AgencyQuotas() {
                 size='sm'
                 variant='outline'
                 className='h-7 gap-1 px-2 text-xs'
-                disabled={!row.seats_open}
+                disabled={row.agency_active === false || !row.seats_open}
                 title={row.seats_open ? 'Reserve seats for passengers' : 'Check-in started'}
                 onClick={() => setSeating(row)}
               >

@@ -1,6 +1,7 @@
 import { z } from 'zod'
 import { agencyService, type Agency } from '@/services'
 import { ACTIVE_OPTIONS } from '@/constants/status'
+import { cn } from '@/lib/utils'
 import { Badge } from '@/components/ui/badge'
 import { brand, col, mono, muted } from '@/components/resource/columns'
 import type { ResourcePageProps } from '@/components/resource/resource-page'
@@ -79,8 +80,16 @@ export const pageConfig: Omit<
       (r) => (
         <div className='flex flex-wrap gap-1'>
           {r.airlines.map((a) => (
-            <Badge key={a.id} variant='outline' className='text-[10px]'>
+            <Badge
+              key={a.id}
+              variant='outline'
+              className={cn('text-[10px]', !a.contract_active && 'opacity-50')}
+              title={
+                a.contract_active ? undefined : 'Inactive (Agents permission)'
+              }
+            >
               {a.name.split(' ')[0]}
+              {!a.contract_active && ' · inactive'}
             </Badge>
           ))}
         </div>

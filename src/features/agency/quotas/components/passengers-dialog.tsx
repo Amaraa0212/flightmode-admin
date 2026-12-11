@@ -236,7 +236,7 @@ export function PassengersDialog({ quota, onClose }: { quota: AgencyQuota | null
                             <Button
                               size='sm'
                               className='h-7 gap-1 text-xs'
-                              disabled={issue.isPending}
+                              disabled={issue.isPending || quota?.agency_active === false}
                               onClick={() => issue.mutate(p.booking_id)}
                             >
                               <Ticket className='size-3.5' />
@@ -251,8 +251,8 @@ export function PassengersDialog({ quota, onClose }: { quota: AgencyQuota | null
                             size='icon'
                             variant='ghost'
                             className='size-7'
-                            title='Edit'
-                            disabled={code === 'XX' || AT_AIRPORT.includes(p.status)}
+                            title={quota?.agency_active === false ? 'Your agency is inactive for this airline — contact the airline' : 'Edit'}
+                            disabled={quota?.agency_active === false || code === 'XX' || AT_AIRPORT.includes(p.status)}
                             onClick={() => setEditing(p.id)}
                           >
                             <Pencil className='size-3.5' />

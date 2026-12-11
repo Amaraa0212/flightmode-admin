@@ -112,6 +112,8 @@ export interface Allocation extends Record<string, unknown> {
   id: number
   mode: AllocationMode
   agency: { id: number; name: string }
+  /** false: the airline made the agency inactive — it cannot book on the quota */
+  agency_active: boolean
   outbound_flight: Pick<
     Flight,
     'id' | 'flight_number' | 'scheduled_departure_at'

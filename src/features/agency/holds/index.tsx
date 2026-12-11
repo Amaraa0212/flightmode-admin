@@ -10,6 +10,7 @@ import { Search, UserPlus, X } from 'lucide-react'
 import { toast } from 'sonner'
 import { cn } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
+import { INACTIVE_ROW, InactiveAgencyBadge } from '@/components/inactive-agency-badge'
 import {
   Table,
   TableBody,
@@ -128,11 +129,15 @@ export function AgencyHolds() {
           </TableHeader>
           <TableBody>
             {holds.map((h) => {
+              const inactive = h.agency_active === false
               const open = h.status === 'active' && h.usage.is_open_for_names
               return (
                 <TableRow
                   key={h.id}
-                  className={cn(h.status !== 'active' && 'opacity-60')}
+                  className={cn(
+                    h.status !== 'active' && 'opacity-60',
+                    inactive && INACTIVE_ROW
+                  )}
                 >
                   <TableCell>
                     <p className='font-mono font-semibold'>
@@ -144,6 +149,9 @@ export function AgencyHolds() {
                     <p className='text-muted-foreground font-mono text-xs'>
                       {h.departure_local}
                     </p>
+                    {inactive && (
+                      <InactiveAgencyBadge title='Your agency is inactive for this airline — contact the airline' />
+                    )}
                   </TableCell>
                   <TableCell className='font-mono text-xs'>
                     {h.cabin_class}
@@ -184,7 +192,7 @@ export function AgencyHolds() {
                       <Button
                         size='sm'
                         className='h-7 gap-1 text-xs'
-                        disabled={!open || h.usage.remaining < 1}
+                        disabled={inactive || !open || h.usage.remaining < 1}
                         onClick={() => setNaming(h)}
                       >
                         <UserPlus className='size-3.5' />
