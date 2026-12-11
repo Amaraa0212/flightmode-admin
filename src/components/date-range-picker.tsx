@@ -36,7 +36,7 @@ function parseLocalDate(value?: string) {
 export function DateRangePicker({
   value,
   onChange,
-  placeholder = 'Огнооны хүрээ сонгох',
+  placeholder = 'Select date range',
   className,
   allowClear = true,
 }: DateRangePickerProps) {
@@ -146,7 +146,7 @@ export function DateRangePicker({
           {allowClear ? (
             <div className='flex justify-end gap-2 border-t px-3 pt-2'>
               <Button variant='outline' size='sm' onClick={handleClear}>
-                Цэвэрлэх
+                Clear
               </Button>
             </div>
           ) : null}

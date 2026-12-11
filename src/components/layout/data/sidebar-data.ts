@@ -37,7 +37,7 @@ export function visibleNavGroups(user: AuthUser | null): NavGroup[] {
         // an agency administrator manages their own ticketing agents on the users page
         .map((item) =>
           user?.role?.scope === 'agency' && item.url === '/access/users'
-            ? { ...item, title: 'Агентууд' }
+            ? { ...item, title: 'Agents' }
             : item
         ),
     }))

@@ -1,8 +1,15 @@
+import { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { getRouteApi } from '@tanstack/react-router'
 import { agencyPortalService } from '@/services'
 import { saveBlob } from '@/services/api/shared/client'
-import { Copy, Download, FileText, Loader2 } from 'lucide-react'
+import {
+  Copy,
+  Download,
+  FileSpreadsheet,
+  FileText,
+  Loader2,
+} from 'lucide-react'
 import { toast } from 'sonner'
 import { destinationOf, originOf } from '@/lib/airport-zones'
 import { cn } from '@/lib/utils'
@@ -20,17 +27,17 @@ import { AirportTime } from '@/components/airport-time'
 import { DateRangePicker } from '@/components/date-range-picker'
 import { Main } from '@/components/layout/main'
 import { PageHeader } from '@/components/page-header'
+import { ReconciliationView } from '@/features/reports/pnl/reconciliation'
 
 const route = getRouteApi('/_authenticated/agency/reports/')
 
 const STATUS_LABELS: Record<string, string> = {
   scheduled: 'Scheduled',
   checkin_open: 'Check-in open',
-  boarding: 'Boarding',
+  checkin_closed: 'Check-in closed',
   gate_closed: 'Gate closed',
   departed: 'Departed',
   cancelled: 'Cancelled',
-  delayed: 'Delayed',
 }
 
 function Empty({ colSpan, children }: { colSpan: number; children: string }) {
@@ -175,7 +182,7 @@ function StationReport({ from, to }: { from?: string; to?: string }) {
   )
 }
 
-/** The quota flights of the period on the left, the picked flight's PNL (the agency's passengers) on the right */
+/** The quota flights of the period on the left, on the right who of the agency's passengers flew, or the PNL telex */
 function PnlView({
   from,
   to,
@@ -192,11 +199,36 @@ function PnlView({
     queryFn: async () =>
       (await agencyPortalService.reportFlights(from, to)).body,
   })
+  const [mode, setMode] = useState<'result' | 'telex'>('result')
+  const [downloading, setDownloading] = useState(false)
   const pnl = useQuery({
     queryKey: ['agency-pnl', flight],
     queryFn: async () => (await agencyPortalService.pnl(flight!)).body,
-    enabled: !!flight,
+    enabled: !!flight && mode === 'telex',
   })
+  const report = useQuery({
+    queryKey: ['agency-pnl-reconciliation', flight],
+    queryFn: async () =>
+      (await agencyPortalService.reconciliation(flight!)).body,
+    enabled: !!flight && mode === 'result',
+  })
+  const active = mode === 'result' ? report : pnl
+
+  const downloadExcel = async () => {
+    if (!report.data) return
+    setDownloading(true)
+    try {
+      const { flight_number, departure_at } = report.data.flight
+      await agencyPortalService.downloadReconciliation(
+        flight!,
+        `${flight_number}-${departure_at.slice(0, 10).replace(/-/g, '')}-pnl-report.xlsx`
+      )
+    } catch (error) {
+      toast.error((error as Error).message)
+    } finally {
+      setDownloading(false)
+    }
+  }
 
   return (
     <div className='grid gap-4 lg:grid-cols-[22rem_1fr]'>
@@ -257,65 +289,84 @@ function PnlView({
         </Table>
       </div>
 
-      <div className='fm-panel flex min-h-64 flex-col'>
-        <div className='flex items-center justify-between gap-2 border-b px-4 py-2'>
-          <span className='text-sm font-medium'>
-            {pnl.data?.filename.replace(/\.txt$/, '') ?? 'PNL telex'}
-            <span className='text-muted-foreground ms-2 text-xs font-normal'>
-              your passengers only
-            </span>
-          </span>
-          <div className='flex gap-2'>
+      <div className='flex min-w-0 flex-col gap-4'>
+        <div className='flex flex-wrap items-center justify-between gap-2'>
+          <Tabs value={mode} onValueChange={(v) => setMode(v as typeof mode)}>
+            <TabsList>
+              <TabsTrigger value='result'>Flown / No-show</TabsTrigger>
+              <TabsTrigger value='telex'>PNL telex</TabsTrigger>
+            </TabsList>
+          </Tabs>
+          {mode === 'result' ? (
             <Button
               variant='outline'
               size='sm'
               className='gap-2'
-              disabled={!pnl.data}
-              onClick={() => {
-                void navigator.clipboard.writeText(pnl.data?.text ?? '')
-                toast.success('PNL copied')
-              }}
+              disabled={!report.data || downloading}
+              onClick={() => void downloadExcel()}
             >
-              <Copy className='size-4' />
-              Copy
+              {downloading ? (
+                <Loader2 className='size-4 animate-spin' />
+              ) : (
+                <FileSpreadsheet className='size-4' />
+              )}
+              Excel
             </Button>
-            <Button
-              variant='outline'
-              size='sm'
-              className='gap-2'
-              disabled={!pnl.data}
-              onClick={() =>
-                pnl.data &&
-                saveBlob(
-                  new Blob([pnl.data.text], {
-                    type: 'text/plain;charset=utf-8',
-                  }),
-                  pnl.data.filename
-                )
-              }
-            >
-              <Download className='size-4' />
-              .txt
-            </Button>
-          </div>
+          ) : (
+            <div className='flex gap-2'>
+              <Button
+                variant='outline'
+                size='sm'
+                className='gap-2'
+                disabled={!pnl.data}
+                onClick={() => {
+                  void navigator.clipboard.writeText(pnl.data?.text ?? '')
+                  toast.success('PNL copied')
+                }}
+              >
+                <Copy className='size-4' />
+                Copy
+              </Button>
+              <Button
+                variant='outline'
+                size='sm'
+                className='gap-2'
+                disabled={!pnl.data}
+                onClick={() =>
+                  pnl.data &&
+                  saveBlob(
+                    new Blob([pnl.data.text], {
+                      type: 'text/plain;charset=utf-8',
+                    }),
+                    pnl.data.filename
+                  )
+                }
+              >
+                <Download className='size-4' />
+                .txt
+              </Button>
+            </div>
+          )}
         </div>
         {!flight ? (
-          <div className='text-muted-foreground flex flex-1 flex-col items-center justify-center gap-2 py-16 text-sm'>
+          <div className='fm-panel text-muted-foreground flex flex-col items-center justify-center gap-2 py-16 text-sm'>
             <FileText className='size-7' />
-            Pick a flight to see its PNL.
+            Pick a flight to see who flew and its PNL.
           </div>
-        ) : pnl.isLoading ? (
-          <div className='flex flex-1 items-center justify-center py-16'>
+        ) : active.isError ? (
+          <div className='fm-panel text-destructive py-10 text-center text-sm'>
+            {(active.error as Error).message}
+          </div>
+        ) : mode === 'result' && report.data ? (
+          <ReconciliationView key={flight} data={report.data} />
+        ) : mode === 'telex' && pnl.data ? (
+          <pre className='fm-panel overflow-auto p-5 font-mono text-xs leading-relaxed'>
+            {pnl.data.text}
+          </pre>
+        ) : (
+          <div className='fm-panel flex items-center justify-center py-16'>
             <Loader2 className='text-muted-foreground size-5 animate-spin' />
           </div>
-        ) : pnl.isError ? (
-          <div className='text-destructive py-10 text-center text-sm'>
-            {(pnl.error as Error).message}
-          </div>
-        ) : (
-          <pre className='overflow-auto p-5 font-mono text-xs leading-relaxed'>
-            {pnl.data?.text}
-          </pre>
         )}
       </div>
     </div>

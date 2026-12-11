@@ -39,7 +39,7 @@ export function Users() {
     if ((!isAgency && !isAirport) || !pageConfig.form) return pageConfig
     return {
       ...pageConfig,
-      title: isAirport ? 'Station users' : 'Агентууд',
+      title: isAirport ? 'Station users' : 'Agents',
       description: isAirport
         ? `${user?.airport?.iata_code ?? 'Station'} — check-in, gate agents and administrators`
         : `${user?.agency?.name ?? 'Agency'} — ticketing agents and administrators`,
@@ -86,7 +86,7 @@ export function Users() {
           open
           onOpenChange={(open) => !open && setResetting(null)}
           title='Google Authenticator reset'
-          desc={`"${resetting.email}" хэрэглэгчийн Google Authenticator-ыг унтраах уу? Дараагийн нэвтрэлтэд зөвхөн нууц үг асууж, хэрэглэгч дахин идэвхжүүлэх боломжтой болно.`}
+          desc={`Turn off Google Authenticator for "${resetting.email}"? The next sign-in asks for the password only, and the user can set it up again.`}
           confirmText='Reset'
           destructive
           isLoading={resetTwoFactor.isPending}

@@ -5,7 +5,8 @@ import type { AgencyQuota } from '@/services'
 import type { NavigateFn } from '@/hooks/use-table-url-state'
 import { Button } from '@/components/ui/button'
 import { ResourcePage } from '@/components/resource/resource-page'
-import { pageConfig } from './components/config'
+import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
+import { pageConfig, QUOTA_VIEWS } from './components/config'
 import { BookingDialog } from './components/booking-dialog'
 import { ImportDialog } from './components/import-dialog'
 import { PassengersDialog } from './components/passengers-dialog'
@@ -29,6 +30,28 @@ export function AgencyQuotas() {
         search={search}
         navigate={navigate as unknown as NavigateFn}
         onRowClick={setOpen}
+        beforeTable={
+          <Tabs
+            value={search.status?.[0] ?? 'upcoming'}
+            onValueChange={(v) =>
+              navigate({
+                search: (prev) => ({
+                  ...prev,
+                  page: undefined,
+                  status: v === 'upcoming' ? undefined : [v],
+                }),
+              })
+            }
+          >
+            <TabsList>
+              {QUOTA_VIEWS.map((v) => (
+                <TabsTrigger key={v.value} value={v.value}>
+                  {v.label}
+                </TabsTrigger>
+              ))}
+            </TabsList>
+          </Tabs>
+        }
         customActions={(row) => (
           <div className='flex gap-1' onClick={(e) => e.stopPropagation()}>
             <Button

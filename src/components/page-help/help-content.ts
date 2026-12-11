@@ -13,6 +13,8 @@ export interface PageHelp {
   notes?: string[]
   /** false = жагсаалт биш хуудас (нийтлэг жагсаалтын тайлбарыг харуулахгүй) */
   list?: boolean
+  /** The agency portal is in English; the panel's own headings follow (default: Mongolian) */
+  lang?: 'en'
 }
 
 /** Жагсаалт хуудсуудад нийтлэг үйлдлүүд */
@@ -21,6 +23,11 @@ export const COMMON_LIST_HELP: string[] = [
   'Мөрийн баруун талын харандаа дүрс — засах, хогийн сав дүрс — устгах (устгасныг буцаах боломжгүй).',
   '“Export” товч одоогийн жагсаалтыг Excel файлаар татна, “Refresh” шинэчилнэ.',
   'Баганын гарчиг дээр дарж эрэмбэлнэ.',
+]
+
+export const COMMON_LIST_HELP_EN: string[] = [
+  'Type in the search box at the top; narrow the list with the filters beside it.',
+  '“Export” downloads the list as an Excel file, “Refresh” loads it again.',
 ]
 
 const FLIGHT_STATUSES =
@@ -55,65 +62,81 @@ export const PAGE_HELP: Record<string, PageHelp> = {
   },
 
   '/agency/quotas': {
-    title: 'Миний квот',
+    lang: 'en',
+    title: 'My quotas',
     summary:
-      'Агаарын компаниас танай агентлагт олгосон суудлын квот. Эндээс зорчигчоо нэрээр нь бүртгэж, тасалбар (PNR) үүсгэнэ.',
+      'The seats the airline gave your agency. Enter your passengers here and create the booking (PNR).',
     steps: [
-      'Нислэгээ хайж олно (нислэгийн дугаар эсвэл чиглэлээр).',
-      '“Зорчигч нэмэх” дарна. Цонхны дээд хэсэгт үлдсэн суудлын тоо харагдана.',
-      'Паспортын дугаараа оруулаад “Хайх” дарвал өмнө нь бүртгэгдсэн зорчигчийн мэдээлэл автоматаар бөглөгдөнө.',
-      'Хэд хэдэн зорчигч нэмэх бол “Дахин зорчигч нэмэх” дарна — бүгд нэг PNR дор орно.',
-      'Холбоо барих утас (заавал) ба и-мэйлээ оруулаад хадгална.',
-      '“Passengers” товчоор тухайн квот дээр бүртгэсэн зорчигчдоо харна.',
+      'Pick Upcoming, Departed, Cancelled or Schedule changed, then find the flight by number or route.',
+      'Press “Add passengers”. The seats left are shown at the top of the window.',
+      'Enter a passport number and press “Search” to fill in a passenger booked before.',
+      '“Add another passenger” puts more passengers on the same PNR.',
+      'Enter a contact phone (required) and email, then save.',
+      '“Passengers” lists everyone booked on the quota.',
     ],
     sections: [
       {
-        title: 'Дүрэм',
+        title: 'Rules',
         items: [
-          'Нярай (2 хүртэлх нас) суудал эзлэхгүй, квотоос хасагдахгүй. Нярайтай зорчигч 12-оос дээш настай байна.',
-          'Олон улсын нислэгт паспорт нислэгээс хойш 6 сараас доошгүй хугацаанд хүчинтэй байх ёстой.',
-          'Нэг паспорттай зорчигчийг нэг нислэгт давхар бүртгэхгүй.',
-          'Нэрс оруулах эцсийн хугацаа (names deadline) өнгөрсний дараа нэмэх, засах боломжгүй. Хугацаа нь нислэгийн өдөр бол хөөрөхөөс 2 цагийн өмнө хаагдана.',
+          'An infant (under 2) takes no seat and does not count against the quota.',
+          'On international flights the passport must be valid for at least 6 months after the flight.',
+          'The same passport cannot be booked twice on one flight.',
+          'No passengers can be added after the names deadline, or once check-in is open.',
         ],
       },
     ],
     notes: [
-      'Квот дүүрсэн бол зөвхөн waitlist зөвшөөрсөн квот дээр хүлээлгийн жагсаалтад орно.',
+      'When a quota is full, passengers go on the waitlist only if the quota allows one.',
     ],
   },
 
   '/agency/search': {
+    lang: 'en',
     list: false,
-    title: 'Нислэг хайх',
-    summary: 'Огноо сонгож танай агентлагт олгосон нислэгүүдийн үлдсэн суудлыг харна, суудал hold хийнэ эсвэл шууд нэр оруулна.',
+    title: 'Hold seats',
+    summary:
+      'Pick a date to see the seats left on the flights given to your agency, then hold seats or enter names at once.',
     steps: [
-      'Огноогоо сонгоно (сумаар өмнөх / дараагийн өдөр).',
-      'Нислэгийн карт дээр cabin, тариф бүрийн үлдсэн суудал, үнэ харагдана.',
-      '“Hold хийх” — cabin, тариф, суудлын тоог сонгоод суудлаа түр барина. Мөнгө хасагдахгүй.',
-      '“Шууд нэр оруулах” — hold хийлгүйгээр зорчигчдыг шууд оруулна.',
+      'Pick a date (the arrows move one day).',
+      'Each flight card shows the seats left and the price per cabin and fare.',
+      '“Hold seats” keeps the seats for the cabin, fare and number you choose. Nothing is charged.',
+      '“Enter names now” books the passengers without a hold.',
     ],
     notes: [
-      'Hold хийсэн суудал нэр оруулах хугацаа дуустал танд хадгалагдана, бусад нь зарж чадахгүй.',
-      'Нэр оруулах хугацаа өнгөрвөл hold хүчингүй болно.',
+      'Held seats stay yours until the names deadline; nobody else can sell them.',
+      'A hold ends when the names deadline passes.',
     ],
   },
   '/agency/holds': {
+    lang: 'en',
     list: false,
-    title: 'Hold-ууд',
-    summary: 'Hold хийсэн суудлууд. Эндээс зорчигчийн нэрийг оруулж тийз бичнэ.',
+    title: 'Holds',
+    summary: 'Seats on hold. Enter the passenger names here to ticket them.',
     steps: [
-      'Hold-ын мөрөөс “Нэр оруулах” дарж зорчигчдыг оруулна — cabin болон тариф нь hold-ынхоор тогтоно.',
-      'Тийз бичигдэхэд үнэ (fare + tax) таны данснаас хасагдана. Үлдэгдэл хүрэлцэхгүй бол тийз бичигдэхгүй.',
-      'Хэрэггүй болсон hold-ыг “Цуцлах” — нэр ороогүй суудлууд чөлөөлөгдөнө, нэртэй зорчигчид хэвээр.',
+      '“Enter names” on a row adds the passengers; the cabin and fare are the ones of the hold.',
+      'Ticketing charges the price (fare + tax) to your account. Without enough balance no ticket is issued.',
+      '“Cancel” releases the seats without names; named passengers stay.',
     ],
   },
   '/agency/account': {
+    lang: 'en',
     list: false,
-    title: 'Миний данс',
-    summary: 'Airline бүртэй тусдаа урьдчилсан төлбөрийн данс, түүний гүйлгээ.',
+    title: 'My account',
+    summary: 'Your prepaid account with each airline and its transactions.',
     notes: [
-      'Тийз бичихэд хасагдаж, зорчигч цуцлахад бүтэн дүнгээрээ буцна.',
-      'Цэнэглэлтийг airline хийнэ. Данс нээгдээгүй airline-д тийз үлдэгдэлгүйгээр бичигдэнэ.',
+      'Ticketing charges the account; cancelling a passenger refunds the full amount.',
+      'The airline tops up the account. Where no account is open yet, tickets are issued without a balance.',
+    ],
+  },
+  // shown to agency administrators on /access/users
+  '/agency/users': {
+    lang: 'en',
+    title: 'Agents',
+    summary: 'The people of your agency who can sign in.',
+    steps: [
+      '“Create user” — name, email, phone, role and password (at least 8 characters).',
+      'Agency Admin manages the agency’s users; Ticketing Agent books and tickets.',
+      'Switch “Active” off to stop a person from signing in.',
     ],
   },
   '/company/agency-accounts': {
@@ -797,7 +820,12 @@ export const PAGE_HELP: Record<string, PageHelp> = {
   },
 }
 
-export function helpForPath(pathname: string): PageHelp | undefined {
+export function helpForPath(
+  pathname: string,
+  isAgency = false
+): PageHelp | undefined {
   const path = pathname.length > 1 ? pathname.replace(/\/+$/, '') : pathname
-  return PAGE_HELP[path]
+  return PAGE_HELP[
+    isAgency && path === '/access/users' ? '/agency/users' : path
+  ]
 }

@@ -4,6 +4,7 @@ import { useLocation } from '@tanstack/react-router'
 import { issueReportService } from '@/services'
 import { CircleHelp, Loader2, Send } from 'lucide-react'
 import { toast } from 'sonner'
+import { useAuthStore } from '@/stores/auth-store'
 import { Button } from '@/components/ui/button'
 import { ScrollArea } from '@/components/ui/scroll-area'
 import {
@@ -14,15 +15,57 @@ import {
   SheetTitle,
 } from '@/components/ui/sheet'
 import { Textarea } from '@/components/ui/textarea'
-import { COMMON_LIST_HELP, helpForPath } from './help-content'
+import {
+  COMMON_LIST_HELP,
+  COMMON_LIST_HELP_EN,
+  helpForPath,
+} from './help-content'
+
+const LABELS = {
+  mn: {
+    about: 'Энэ хуудасны тайлбар',
+    heading: 'Хуудасны тайлбар',
+    steps: 'Хэрхэн ажиллах вэ',
+    notes: 'Анхаарах',
+    list: 'Жагсаалттай ажиллах',
+    listHelp: COMMON_LIST_HELP,
+    sent: 'Илгээгдлээ. Баярлалаа!',
+    report: 'Алдаа мэдээлэх',
+    reportHint:
+      'Энэ хуудсанд ажиллахад алдаа гарсан эсвэл буруу ажиллаж байвал юу хийж байхад юу болсныг бичиж илгээнэ үү.',
+    example:
+      'Жишээ: “Create quota” дарж хадгалахад “Flight not found” гэсэн алдаа гарлаа.',
+    message: 'Алдааны тайлбар',
+    send: 'Илгээх',
+  },
+  en: {
+    about: 'About this page',
+    heading: 'About this page',
+    steps: 'How it works',
+    notes: 'Note',
+    list: 'Working with the list',
+    listHelp: COMMON_LIST_HELP_EN,
+    sent: 'Sent. Thank you!',
+    report: 'Report a problem',
+    reportHint:
+      'If something fails or works wrong on this page, write what you were doing and what happened.',
+    example:
+      'Example: saving “Add passengers” showed the error “Flight not found”.',
+    message: 'Description of the problem',
+    send: 'Send',
+  },
+}
+type Labels = (typeof LABELS)['mn']
 
 /** Bottom-right "?" button (kept above the table pagination): opens a right-side panel explaining how the current page works */
 export function PageHelp() {
   const pathname = useLocation({ select: (l) => l.pathname })
   const [open, setOpen] = useState(false)
-  const help = helpForPath(pathname)
+  const isAgency = useAuthStore((s) => s.auth.user?.role?.scope === 'agency')
+  const help = helpForPath(pathname, isAgency)
 
   if (!help) return null
+  const t = LABELS[help.lang ?? 'mn']
 
   return (
     <>
@@ -30,8 +73,8 @@ export function PageHelp() {
         size='icon'
         onClick={() => setOpen(true)}
         className='fixed end-6 bottom-20 z-40 size-11 rounded-full shadow-lg'
-        aria-label='Энэ хуудасны тайлбар'
-        title='Энэ хуудасны тайлбар'
+        aria-label={t.about}
+        title={t.about}
       >
         <CircleHelp className='size-5' />
       </Button>
@@ -40,7 +83,7 @@ export function PageHelp() {
         <SheetContent side='right' className='w-full gap-0 sm:max-w-md'>
           <SheetHeader className='border-b pe-10'>
             <p className='text-muted-foreground text-xs font-medium tracking-wide uppercase'>
-              Хуудасны тайлбар
+              {t.heading}
             </p>
             <SheetTitle className='text-lg'>{help.title}</SheetTitle>
             <SheetDescription>{help.summary}</SheetDescription>
@@ -49,7 +92,7 @@ export function PageHelp() {
           <ScrollArea className='min-h-0 flex-1'>
             <div className='space-y-6 p-4 pb-16 text-sm'>
               {help.steps && (
-                <HelpSection title='Хэрхэн ажиллах вэ'>
+                <HelpSection title={t.steps}>
                   <ol className='space-y-2'>
                     {help.steps.map((step, i) => (
                       <li key={i} className='flex gap-3'>
@@ -72,19 +115,23 @@ export function PageHelp() {
               {help.notes && (
                 <div className='rounded-md border border-amber-500/30 bg-amber-500/10 p-3'>
                   <p className='mb-2 font-semibold text-amber-700 dark:text-amber-400'>
-                    Анхаарах
+                    {t.notes}
                   </p>
                   <Bullets items={help.notes} />
                 </div>
               )}
 
               {help.list !== false && (
-                <HelpSection title='Жагсаалттай ажиллах'>
-                  <Bullets items={COMMON_LIST_HELP} muted />
+                <HelpSection title={t.list}>
+                  <Bullets items={t.listHelp} muted />
                 </HelpSection>
               )}
 
-              <ReportIssueForm pagePath={pathname} pageTitle={help.title} />
+              <ReportIssueForm
+                pagePath={pathname}
+                pageTitle={help.title}
+                t={t}
+              />
             </div>
           </ScrollArea>
         </SheetContent>
@@ -99,9 +146,11 @@ const MIN_MESSAGE = 5
 function ReportIssueForm({
   pagePath,
   pageTitle,
+  t,
 }: {
   pagePath: string
   pageTitle: string
+  t: Labels
 }) {
   const [message, setMessage] = useState('')
   const send = useMutation({
@@ -112,7 +161,7 @@ function ReportIssueForm({
         message: message.trim(),
       }),
     onSuccess: () => {
-      toast.success('Илгээгдлээ. Баярлалаа!')
+      toast.success(t.sent)
       setMessage('')
     },
     onError: (error: Error) => toast.error(error.message),
@@ -127,19 +176,16 @@ function ReportIssueForm({
         if (!tooShort) send.mutate()
       }}
     >
-      <h3 className='font-semibold'>Алдаа мэдээлэх</h3>
-      <p className='text-muted-foreground'>
-        Энэ хуудсанд ажиллахад алдаа гарсан эсвэл буруу ажиллаж байвал юу хийж
-        байхад юу болсныг бичиж илгээнэ үү.
-      </p>
+      <h3 className='font-semibold'>{t.report}</h3>
+      <p className='text-muted-foreground'>{t.reportHint}</p>
       <Textarea
         value={message}
         onChange={(e) => setMessage(e.target.value)}
-        placeholder='Жишээ: “Create quota” дарж хадгалахад “Flight not found” гэсэн алдаа гарлаа.'
+        placeholder={t.example}
         rows={4}
         maxLength={5000}
         disabled={send.isPending}
-        aria-label='Алдааны тайлбар'
+        aria-label={t.message}
       />
       <div className='flex items-center justify-between gap-2'>
         <span className='text-muted-foreground text-xs'>
@@ -151,7 +197,7 @@ function ReportIssueForm({
           ) : (
             <Send className='size-4' />
           )}
-          Илгээх
+          {t.send}
         </Button>
       </div>
     </form>
