@@ -13,11 +13,6 @@ export const pageConfig: Omit<ResourcePageProps<AgencyQuota, Record<string, neve
   searchPlaceholder: 'Search flight number or route (OM225, PEK)',
   filters: [
     {
-      columnId: 'status',
-      title: 'Period',
-      options: [{ label: 'Departed (last 3 months)', value: 'past' }],
-    },
-    {
       columnId: 'sort',
       title: 'Sort',
       options: [
@@ -31,6 +26,11 @@ export const pageConfig: Omit<ResourcePageProps<AgencyQuota, Record<string, neve
     col<AgencyQuota>('flight_number', 'Flight', (r) => (
       <div className='flex flex-col items-start gap-1'>
         {brand(r.flight_number)}
+        {r.is_cancelled && (
+          <span className='rounded border border-rose-500/40 bg-rose-500/10 px-1.5 text-[10px] font-bold text-rose-700 uppercase dark:text-rose-300'>
+            Cancelled
+          </span>
+        )}
         <ScheduleChangeBadge quotaId={r.id} changes={r.schedule_changes} />
       </div>
     )),
@@ -74,3 +74,11 @@ export const pageConfig: Omit<ResourcePageProps<AgencyQuota, Record<string, neve
     )),
   ],
 }
+
+/** Which quotas the list shows (`?status=["past"]`) */
+export const QUOTA_VIEWS = [
+  { value: 'upcoming', label: 'Upcoming' },
+  { value: 'past', label: 'Departed' },
+  { value: 'cancelled', label: 'Cancelled' },
+  { value: 'changed', label: 'Schedule changed' },
+]

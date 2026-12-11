@@ -1,6 +1,7 @@
 import type { SeatMapLayout } from '../../types/fleet/aircraft.types'
 import type { ListParams } from '../../types/shared/common.types'
 import { toLayout } from '../fleet/seat-map.service'
+import type { Reconciliation } from '../operations/flight-ops.service'
 import { api } from '@/config/api'
 import { useAuthStore } from '@/stores/auth-store'
 import { action, client, ok, saveBlob, type ApiData } from '../shared/client'
@@ -89,6 +90,8 @@ export interface AgencyQuota extends Record<string, unknown> {
   /** charter: seats can be reserved (with the right) while the flight is not open for check-in */
   is_charter?: boolean
   seats_open?: boolean
+  /** the outbound or the return flight was cancelled */
+  is_cancelled?: boolean
   /** outbound (+ return) flight of the quota */
   flights?: { id: number; label: string }[]
 }
@@ -180,6 +183,9 @@ const toQuota = (a: ApiQuota): AgencyQuota => ({
   import_ot: a.import_format === 'ot',
   is_charter: a.outbound_flight.service_type === 'charter',
   seats_open: a.outbound_flight.status === 'scheduled',
+  is_cancelled:
+    a.outbound_flight.status === 'cancelled' ||
+    a.return_flight?.status === 'cancelled',
   flights: [
     {
       id: a.outbound_flight.id ?? 0,
@@ -515,41 +521,46 @@ export const agencyPortalService = {
     return ok({ text: await res.text(), filename })
   },
 
-  /** status: '' (upcoming) | 'past' (last 3 months); sort: departure 'asc' | 'desc' */
+  /** Reports: who of the agency's passengers flew — flown / no-show / go-show / offloaded */
+  reconciliation: async (flightId: number) =>
+    ok(
+      (
+        await client.get<ApiData<Reconciliation>>(
+          `/agency/reports/flights/${flightId}/reconciliation`
+        )
+      ).data
+    ),
+
+  downloadReconciliation: async (flightId: number, filename: string) =>
+    saveBlob(
+      await client.blob(`/agency/reports/flights/${flightId}/reconciliation`, {
+        format: 'xlsx',
+      }),
+      filename
+    ),
+
+  /** status: '' (upcoming) | 'past' | 'cancelled' | 'changed'; sort: departure 'asc' | 'desc' */
   quotas: async (
     params: ListParams & {
       status?: string | string[]
       sort?: string | string[]
     } = {}
   ) => {
-    const status = Array.isArray(params.status)
-      ? params.status[0]
-      : params.status
     // a faceted filter hands a list: the last one picked wins
-    const sort = Array.isArray(params.sort)
-      ? params.sort[params.sort.length - 1]
-      : params.sort
+    const last = (v?: string | string[]) =>
+      (Array.isArray(v) ? v[v.length - 1] : v) || undefined
     const res = await client.get<{
       data: ApiQuota[]
       meta?: { total: number }
     }>('/agency/allocations', {
-      status: status || undefined,
-      sort: sort || undefined,
+      status: last(params.status),
+      sort: last(params.sort),
+      search: String(params.query ?? '').trim() || undefined,
       page: params.current ?? 1,
       per_page: params.pageSize ?? 20,
     })
-    const q = String(params.query ?? '')
-      .trim()
-      .toLowerCase()
-    const items = res.data
-      .map(toQuota)
-      .filter(
-        (r) => !q || `${r.flight_number} ${r.route}`.toLowerCase().includes(q)
-      )
-    return ok({
-      total: q ? items.length : (res.meta?.total ?? items.length),
-      items,
-    })
+    const items = res.data.map(toQuota)
+    return ok({ total: res.meta?.total ?? items.length, items })
   },
 
   /** POST /agency/bookings — one PNR for the passengers, on the quota's flight (or on seats of a hold) */
