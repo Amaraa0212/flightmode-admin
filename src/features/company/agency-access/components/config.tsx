@@ -8,7 +8,7 @@ export const pageConfig: Omit<
 > = {
   title: 'Agents permission',
   description:
-    'Which agencies may sell each airline (contract active / suspended)',
+    'Which agencies may sell each airline. Switched off (inactive), an agency still sees its quotas but cannot book on them.',
   queryKey: 'admin-agency-access',
   list: agencyService.contractable,
   searchPlaceholder: 'Agency name or code',

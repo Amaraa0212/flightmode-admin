@@ -19,11 +19,15 @@ export function MoveSeatsDialog({
   const queryClient = useQueryClient()
   const fixed = quota.allocations.filter((a) => a.mode === 'fixed')
   const items = fixed.map((a) => ({
-    label: `${a.agency.name} · ${a.seats} seats, ${a.remaining} unsold`,
+    label: `${a.agency.name} · ${a.seats} seats, ${a.remaining} unsold${a.agency_active === false ? ' (inactive)' : ''}`,
     value: String(a.allocation_id),
+    inactive: a.agency_active === false,
   }))
   const [fromId, setFromId] = useState(items[0]?.value)
-  const [toId, setToId] = useState(items[1]?.value)
+  // an inactive agency only gives seats back
+  const [toId, setToId] = useState(
+    items.find((i) => i.value !== items[0]?.value && !i.inactive)?.value
+  )
   const from = fixed.find((a) => String(a.allocation_id) === fromId)
   const cabins = Object.keys(from?.cabins ?? {})
   const [cabin, setCabin] = useState(cabins.includes('Y') ? 'Y' : cabins[0])
@@ -81,7 +85,9 @@ export function MoveSeatsDialog({
           <SimpleSelect
             value={toId}
             onValueChange={setToId}
-            items={items.filter((i) => i.value !== fromId)}
+            items={items
+              .filter((i) => i.value !== fromId)
+              .map((i) => ({ ...i, disabled: i.inactive }))}
             placeholder='Choose the agency'
           />
         </div>

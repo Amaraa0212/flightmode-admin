@@ -11,6 +11,7 @@ import { toast } from 'sonner'
 import { originOf } from '@/lib/airport-zones'
 import { Button } from '@/components/ui/button'
 import { AirportTime } from '@/components/airport-time'
+import { INACTIVE_ROW, InactiveAgencyBadge } from '@/components/inactive-agency-badge'
 import { Progress } from '@/components/progress-bar'
 import { brand, col, mono, muted } from '@/components/resource/columns'
 import type { ResourcePageProps } from '@/components/resource/resource-page'
@@ -135,11 +136,17 @@ export const pageConfig: Omit<
   list: allocationService.list,
   searchPlaceholder: 'Agency, flight or route',
   exportFileName: 'allocations.xlsx',
+  rowClassName: (r) => (r.agency_active ? undefined : INACTIVE_ROW),
   columns: [
     col<Allocation>(
       'agency',
       'Agency',
-      (r) => <span className='font-medium'>{r.agency.name}</span>,
+      (r) => (
+        <div className='flex items-center gap-1.5'>
+          <span className='font-medium'>{r.agency.name}</span>
+          {!r.agency_active && <InactiveAgencyBadge />}
+        </div>
+      ),
       { accessor: (r) => r.agency.name }
     ),
     col<Allocation>(
@@ -214,8 +221,7 @@ export const pageConfig: Omit<
         name: 'agency_id',
         label: 'Agency',
         type: 'select',
-        loadOptions: async () =>
-          (await quotaAgencyOptions()).filter((a) => !a.suspended),
+        loadOptions: quotaAgencyOptions,
         required: true,
         gridCols: 2,
       },

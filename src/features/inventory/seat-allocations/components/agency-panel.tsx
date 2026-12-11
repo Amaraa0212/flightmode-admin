@@ -12,6 +12,7 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table'
+import { INACTIVE_ROW, InactiveAgencyBadge } from '@/components/inactive-agency-badge'
 import {
   DeleteDialog,
   EmptyRow,
@@ -94,12 +95,21 @@ export function AgencyPanel({ data }: { data: FlightInventory }) {
               ) === i
             return (
               <Fragment key={`${a.allocation_id}-${a.cabin_class}`}>
-                <TableRow>
+                <TableRow
+                  className={
+                    a.agency_active === false ? INACTIVE_ROW : undefined
+                  }
+                >
                   <TableCell className='font-mono font-semibold'>
                     {a.cabin_class}
                   </TableCell>
                   <TableCell>
                     {a.agency ?? `Agency ${a.agency_id}`}
+                    {a.agency_active === false && (
+                      <span className='ms-2'>
+                        <InactiveAgencyBadge />
+                      </span>
+                    )}
                     {a.is_waitlist && (
                       <span className='text-muted-foreground ms-2 text-xs'>
                         waitlist

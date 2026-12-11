@@ -7,7 +7,9 @@ import {
   type AgencyQuota,
 } from '@/services'
 import { ChevronLeft, ChevronRight, Plane, Timer, UserPlus } from 'lucide-react'
+import { cn } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
+import { INACTIVE_ROW, InactiveAgencyBadge } from '@/components/inactive-agency-badge'
 import { Input } from '@/components/ui/input'
 import { Main } from '@/components/layout/main'
 import { PageHeader } from '@/components/page-header'
@@ -51,6 +53,7 @@ const toQuota = (f: AgencyFlight): AgencyQuota => ({
   names_deadline_at: f.names_deadline_at,
   is_open_for_names: f.is_open_for_names,
   is_waitlist: f.is_waitlist,
+  agency_active: f.agency_active,
   schedule_changes: f.schedule_changes,
 })
 
@@ -158,11 +161,14 @@ function FlightCard({
   onHold: () => void
   onBook: () => void
 }) {
+  const inactive = f.agency_active === false
   const closed = !f.is_open_for_names
   const full = f.remaining < 1
 
   return (
-    <div className='fm-panel flex flex-col gap-3 p-4'>
+    <div
+      className={cn('fm-panel flex flex-col gap-3 p-4', inactive && INACTIVE_ROW)}
+    >
       <div className='flex items-start justify-between gap-3'>
         <div>
           <p className='font-mono text-lg font-semibold'>
@@ -173,7 +179,10 @@ function FlightCard({
             {f.departure_local} → {f.arrival_local?.slice(11)}
             {f.return_flight && ` · return ${f.return_flight}`}
           </p>
-          <div className='mt-1'>
+          <div className='mt-1 flex items-center gap-1.5'>
+            {inactive && (
+              <InactiveAgencyBadge title='Your agency is inactive for this airline — contact the airline' />
+            )}
             <ScheduleChangeBadge quotaId={f.id} changes={f.schedule_changes} />
           </div>
         </div>
@@ -242,7 +251,7 @@ function FlightCard({
             size='sm'
             variant='outline'
             className='h-8 gap-1.5'
-            disabled={closed || (full && !f.is_waitlist)}
+            disabled={inactive || closed || (full && !f.is_waitlist)}
             title={
               full && f.is_waitlist
                 ? 'Quota full — added to the waitlist (WL)'
@@ -256,7 +265,7 @@ function FlightCard({
           <Button
             size='sm'
             className='h-8 gap-1.5'
-            disabled={closed || full}
+            disabled={inactive || closed || full}
             onClick={onHold}
           >
             <Timer className='size-4' />

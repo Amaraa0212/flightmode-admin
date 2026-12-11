@@ -530,6 +530,7 @@ export const allocations: Allocation[] = Array.from(
     const used = int(0, seats)
     return {
       id: index + 1,
+      agency_active: true,
       mode: 'fixed' as const,
       agency: {
         id: agencies[index % agencies.length].id,

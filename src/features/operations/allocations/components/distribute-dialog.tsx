@@ -18,6 +18,7 @@ import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
+import { INACTIVE_ROW } from '@/components/inactive-agency-badge'
 import { ConfirmDialog } from '@/components/confirm-dialog'
 import { SimpleSelect } from '@/components/simple-select'
 import { BOARD_QUERY_KEY } from './flight-board'
@@ -35,6 +36,8 @@ type Row = {
   published: boolean
   /** unsold fixed seats already given back at the names deadline */
   released: number | null
+  /** the airline made the agency inactive: its seats can be lowered, not raised */
+  inactive?: boolean
 }
 
 const MODES = [
@@ -61,6 +64,7 @@ const rowsOf = (q: FlightQuota): Row[] =>
     limit: a.mode === 'pool' && a.seats ? a.seats : '',
     published: a.uses_published_fares,
     released: a.released_seats,
+    inactive: a.agency_active === false,
   }))
 
 const fixedSeats = (r: Row) =>
@@ -232,7 +236,10 @@ export function DistributeDialog({
         deadline_days_before: Number(series.daysBefore || 0),
         deadline_hours:
           Number(series.daysBefore || 0) === 0 ? Number(series.hours || 0) : 0,
-        rows: payloadRows().map(({ allocation_id: _id, ...row }) => row),
+        // an inactive agency is left as it is on the other flights
+        rows: payloadRows()
+          .filter((_, i) => !rows[i].inactive)
+          .map(({ allocation_id: _id, ...row }) => row),
       })
       return {
         message: res.message,
@@ -361,15 +368,22 @@ export function DistributeDialog({
               {rows.map((r) => (
                 <div
                   key={r.key}
-                  className='grid grid-cols-[minmax(0,1fr)_7rem_minmax(0,1fr)_6.5rem_2rem] items-center gap-2 px-3 py-2'
+                  className={cn(
+                    'grid grid-cols-[minmax(0,1fr)_7rem_minmax(0,1fr)_6.5rem_2rem] items-center gap-2 px-3 py-2',
+                    r.inactive && INACTIVE_ROW
+                  )}
+                  title={
+                    r.inactive
+                      ? 'Inactive agency: its seats can be lowered or removed, not raised'
+                      : undefined
+                  }
                 >
                   <SimpleSelect
                     value={r.agency_id || undefined}
                     onValueChange={(v) => update(r.key, { agency_id: v })}
                     items={agencies.filter(
                       (a) =>
-                        a.value === r.agency_id ||
-                        (!a.suspended && !usedAgencies.has(a.value))
+                        a.value === r.agency_id || !usedAgencies.has(a.value)
                     )}
                     placeholder='Agency'
                   />

@@ -73,7 +73,9 @@ export type FormFieldConfig<TFormData = Record<string, unknown>> = {
   onImageUpload?: (file: File) => Promise<string>
   options?: Array<{ label: string; value: string }>
   /** select options from the API (loaded when the dialog opens, cached by react-query) */
-  loadOptions?: () => Promise<Array<{ label: string; value: string }>>
+  loadOptions?: () => Promise<
+    Array<{ label: string; value: string; disabled?: boolean }>
+  >
   showWhen?: {
     field: keyof TFormData
     hasValue?: boolean
@@ -710,14 +712,21 @@ function LoadedSelectItems({ field }: { field: FormFieldConfig<any> }) {
     queryFn: field.loadOptions!,
     staleTime: 60_000,
   })
-  const items = [...(field.options ?? []), ...data]
+  const items: Array<{ label: string; value: string; disabled?: boolean }> = [
+    ...(field.options ?? []),
+    ...data,
+  ]
   if (isLoading && !items.length) {
     return <div className='text-muted-foreground px-2 py-1.5 text-sm'>Loading…</div>
   }
   return (
     <>
       {items.map((option) => (
-        <SelectItem key={option.value || '__none'} value={option.value || '__none'}>
+        <SelectItem
+          key={option.value || '__none'}
+          value={option.value || '__none'}
+          disabled={option.disabled}
+        >
           {option.label}
         </SelectItem>
       ))}

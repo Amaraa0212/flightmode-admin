@@ -104,8 +104,8 @@ export const agencyContractService = {
       active === null
         ? 'Contract removed'
         : active
-          ? 'Contract activated'
-          : 'Contract suspended'
+          ? 'Agency is active: it can book on its quotas'
+          : 'Agency is inactive: it can no longer book on its quotas'
     )
   },
   /** What the agency may do on the airline's flights besides selling */
@@ -144,23 +144,27 @@ export const agencyOptions = async (ownerAirlineId?: number) => {
 }
 
 /**
- * Agencies for giving quota: `suspended` when no active contract (Agents permission) — those are not offered,
- * only shown on quota they already have. An airline user's agency lists only their own airline's contract.
+ * Agencies for giving quota: `disabled` when the airline made them inactive (Agents permission) — listed dimmed, they
+ * cannot be picked. An airline user's agency lists only their own airline's contract.
  */
 export const quotaAgencyOptions = async () => {
   const res = await client.get<{ data: Agency[] }>('/admin/agencies', {
     per_page: 200,
   })
-  return res.data
-    .filter((a) => a.is_active)
-    .map((a) => {
-      const suspended = !(a.airlines ?? []).some((c) => c.contract_active)
-      return {
-        label: `${a.code} · ${a.name}${suspended ? ' (suspended)' : ''}`,
-        value: String(a.id),
-        suspended,
-      }
-    })
+  return (
+    res.data
+      .map((a) => {
+        const disabled =
+          !a.is_active || !(a.airlines ?? []).some((c) => c.contract_active)
+        return {
+          label: `${a.code} · ${a.name}${disabled ? ' (inactive)' : ''}`,
+          value: String(a.id),
+          disabled,
+        }
+      })
+      // the ones quota can be given to first
+      .sort((a, b) => Number(a.disabled) - Number(b.disabled))
+  )
 }
 
 /** One agency contract with its prepaid balance (null until the first top-up: no balance check yet) */

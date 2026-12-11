@@ -36,7 +36,19 @@ export function AgencyAccess() {
     onSuccess: (res) => {
       toast.success(res.message)
       queryClient.invalidateQueries({ queryKey: [pageConfig.queryKey] })
+      // the quota screens dim an inactive agency
+      for (const key of [
+        'options',
+        'form-options',
+        'admin-allocations',
+        'admin-allocations-board',
+        'allocation-overview',
+        'inventory',
+        'admin-agencies',
+      ])
+        queryClient.invalidateQueries({ queryKey: [key] })
     },
+    onError: (error: Error) => toast.error(error.message),
   })
 
   const { mutate: setRight } = useMutation({
@@ -87,7 +99,7 @@ export function AgencyAccess() {
                     {contract
                       ? contract.contract_active
                         ? 'Active'
-                        : 'Suspended'
+                        : 'Inactive'
                       : 'No contract'}
                   </span>
                 </div>
