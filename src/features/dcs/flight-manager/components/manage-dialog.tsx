@@ -12,6 +12,7 @@ import { useCan } from '@/stores/auth-store'
 import { airportTime, useAirportZones } from '@/lib/airport-zones'
 import { FLIGHT_STATUS } from '@/constants/status'
 import { Button } from '@/components/ui/button'
+import { ConfirmDialog } from '@/components/confirm-dialog'
 import {
   Dialog,
   DialogContent,
@@ -225,6 +226,11 @@ function ManageForm({
   const [closes, setCloses] = useState(saved.closes)
   const windowChanged = opens !== saved.opens || closes !== saved.closes
   const [cancelReason, setCancelReason] = useState('')
+  // check-in opened by mistake: the flight goes back to scheduled (the API refuses once anyone is checked in)
+  const revertable = ['checkin_open', 'checkin_closed', 'gate_closed'].includes(
+    flight.status
+  )
+  const [reverting, setReverting] = useState(false)
   const busy = update.isPending || action.isPending
 
   return (
@@ -399,6 +405,37 @@ function ManageForm({
             {closeHint && (
               <p className='text-muted-foreground text-xs'>{closeHint}</p>
             )}
+            {revertable && canReopen && (
+              <div className='flex flex-wrap items-center gap-2 border-t pt-3'>
+                <Button
+                  size='sm'
+                  variant='outline'
+                  disabled={busy}
+                  className='border-amber-500/50 text-amber-700 dark:text-amber-300'
+                  onClick={() => setReverting(true)}
+                >
+                  Back to scheduled
+                </Button>
+                <p className='text-muted-foreground text-xs'>
+                  Check-in opened by mistake — only while nobody is checked in
+                  and no bag was taken.
+                </p>
+              </div>
+            )}
+            <ConfirmDialog
+              open={reverting}
+              onOpenChange={setReverting}
+              title={`Back to scheduled: ${flight.flight_number}?`}
+              desc='The flight returns to “Scheduled”, as before check-in was opened. Agencies can add passengers again; the counter opens check-in later as usual.'
+              confirmText='Yes, back to scheduled'
+              isLoading={action.isPending}
+              handleConfirm={() =>
+                action.mutate(
+                  { action: 'back_to_scheduled' },
+                  { onSettled: () => setReverting(false) }
+                )
+              }
+            />
           </Section>
 
           <Section title={closed ? 'Reopen flight' : 'Cancel flight'}>
