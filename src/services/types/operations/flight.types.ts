@@ -161,3 +161,5 @@ export type FlightAction =
   | 'depart'
   | 'cancel'
   | 'reopen'
+  /** check-in opened by mistake: back to scheduled while nobody is checked in */
+  | 'back_to_scheduled'
