@@ -1,4 +1,5 @@
 import { flightService, type Flight } from '@/services'
+import { Lock } from 'lucide-react'
 import { dayDifference, dayMark } from '@/lib/airport-time'
 import {
   FLIGHT_STATUS,
@@ -37,7 +38,16 @@ export const pageConfig: Omit<
     col<Flight>('tail', 'Tail', (r) => mono(r.aircraft?.registration ?? '-'), {
       accessor: (r) => r.aircraft?.registration,
     }),
-    col<Flight>('flight_number', 'Flight no', (r) => brand(r.flight_number)),
+    col<Flight>('flight_number', 'Flight no', (r) => (
+      <span className='inline-flex items-center gap-1.5'>
+        {brand(r.flight_number)}
+        {r.schedule_locked && (
+          <span title='Passengers checked in / boarded or bags checked: the schedule is locked'>
+            <Lock className='size-3.5 text-amber-600 dark:text-amber-400' />
+          </span>
+        )}
+      </span>
+    )),
     col<Flight>(
       'source',
       'Source',

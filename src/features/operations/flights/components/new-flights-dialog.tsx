@@ -8,7 +8,7 @@ import {
   flightService,
   type Flight,
 } from '@/services'
-import { Sparkles, TriangleAlert } from 'lucide-react'
+import { Lock, Sparkles, TriangleAlert } from 'lucide-react'
 import { toast } from 'sonner'
 import { useAuthStore } from '@/stores/auth-store'
 import {
@@ -112,6 +112,15 @@ export function NewFlightsDialog({
 }) {
   const queryClient = useQueryClient()
   const isSystemAdmin = useAuthStore((s) => !!s.auth.user?.is_system_admin)
+  // checked-in / boarded passengers or bags: only a role with edit_after_checkin moves the flight
+  const mayEditHandled = useAuthStore(
+    (s) =>
+      !!s.auth.user &&
+      (s.auth.user.is_system_admin ||
+        s.auth.user.permissions.includes('flights.edit_after_checkin'))
+  )
+  const handled = flight?.schedule_locked ? flight.handled : undefined
+  const locked = !!flight?.schedule_locked && !mayEditHandled
   const aircraft = useOptions('aircraft', aircraftOptions)
   const airports = useOptions('airports', airportOptions)
   const timezoneOf = (id: string) =>
@@ -318,8 +327,34 @@ export function NewFlightsDialog({
         disabled: !ready,
       }}
     >
+      {flight?.schedule_locked && (
+        <p
+          className={
+            'mb-3 flex items-start gap-2 rounded-md border p-2 text-xs ' +
+            (locked
+              ? 'border-amber-500/40 bg-amber-500/10 text-amber-700 dark:text-amber-300'
+              : 'border-sky-500/40 bg-sky-500/10 text-sky-700 dark:text-sky-300')
+          }
+        >
+          <Lock className='mt-0.5 size-3.5 shrink-0' />
+          <span>
+            {[
+              handled?.passengers &&
+                `${handled.passengers} passenger(s) checked in or boarded`,
+              handled?.bags && `${handled.bags} bag(s) checked`,
+            ]
+              .filter(Boolean)
+              .join(', ')}
+            .{' '}
+            {locked
+              ? 'Time, day, aircraft, route, flight number and type cannot be changed; terminal and gate still can. Your role needs “Change the schedule after check-in”.'
+              : 'Your role may still change the schedule — check-in staff and passengers are affected.'}
+          </span>
+        </p>
+      )}
       <div className='grid gap-6 md:grid-cols-[minmax(0,1fr)_auto]'>
         <div className='grid content-start gap-3'>
+          <fieldset disabled={locked} className='contents'>
           <div className='grid grid-cols-2 gap-3'>
             <div className='grid gap-1.5'>
               <Label htmlFor='nf-number'>Flight number</Label>
@@ -446,6 +481,7 @@ export function NewFlightsDialog({
               />
             </div>
           </div>
+          </fieldset>
           <div className='grid grid-cols-2 gap-3'>
             <div className='grid gap-1.5'>
               <Label htmlFor='nf-terminal'>Terminal</Label>
@@ -475,7 +511,10 @@ export function NewFlightsDialog({
           )}
         </div>
 
-        <div className='grid content-start gap-2'>
+        <fieldset
+          disabled={locked}
+          className={'grid content-start gap-2' + (locked ? ' opacity-60' : '')}
+        >
           <div className='flex items-center justify-between gap-2'>
             <Label>{flight ? 'Day' : `Days (${dates.length})`}</Label>
             {!flight && (
@@ -541,7 +580,7 @@ export function NewFlightsDialog({
               ? sorted.map((d) => format(d, 'MMM d')).join(', ')
               : 'Click the days the flight operates. A day that already has this flight is skipped.'}
           </p>
-        </div>
+        </fieldset>
       </div>
       <AlertDialog open={asking} onOpenChange={setAsking}>
         <AlertDialogContent>
