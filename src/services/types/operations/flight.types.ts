@@ -47,6 +47,9 @@ export interface Flight extends Record<string, unknown> {
     closes_minutes: number
   }
   segments_count: number
+  /** passengers checked in / boarded or bags checked: time, aircraft and route stay (All flights: edit_after_checkin) */
+  schedule_locked?: boolean
+  handled?: { passengers: number; bags: number }
 }
 
 export interface FlightListParams extends ListParams {
