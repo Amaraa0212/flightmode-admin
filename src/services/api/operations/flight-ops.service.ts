@@ -1,3 +1,4 @@
+import { format } from 'date-fns'
 import { api } from '@/config/api'
 import { useAuthStore } from '@/stores/auth-store'
 import { airportTime } from '@/lib/airport-zones'
@@ -72,7 +73,8 @@ function toBoardRow(f: ApiBoardFlight): FlightBoardRow {
   }
 }
 
-const today = () => new Date().toISOString().slice(0, 10)
+// the browser's day, like DayFilter — toISOString() is the UTC day, a day behind in Mongolia before 08:00
+const today = () => format(new Date(), 'yyyy-MM-dd')
 
 async function board(date?: string) {
   const res = await client.get<ApiData<ApiBoardFlight[]>>(
