@@ -6,6 +6,13 @@ import { AirportTime } from '@/components/airport-time'
 import { originOf } from '@/lib/airport-zones'
 import { InactiveAgencyBadge } from '@/components/inactive-agency-badge'
 
+/** How far from today the quotas go (on the tab's side); week by default */
+export const QUOTA_PERIODS = [
+  { value: 'week', label: 'Week' },
+  { value: 'month', label: 'Month' },
+  { value: 'all', label: 'All' },
+] as const
+
 export const pageConfig: Omit<ResourcePageProps<AgencyQuota, Record<string, never>>, 'search' | 'navigate'> = {
   title: 'My quotas',
   description: 'Seat quotas given to your agency — flight, sold / held / left seats, ticketing deadline',
