@@ -1,13 +1,14 @@
 import { useState } from 'react'
+import { useQuery } from '@tanstack/react-query'
 import { getRouteApi } from '@tanstack/react-router'
 import { Armchair, FileSpreadsheet, UserPlus, Users } from 'lucide-react'
-import type { AgencyQuota } from '@/services'
+import { agencyPortalService, type AgencyQuota } from '@/services'
 import type { NavigateFn } from '@/hooks/use-table-url-state'
 import { Button } from '@/components/ui/button'
 import { INACTIVE_ROW } from '@/components/inactive-agency-badge'
 import { ResourcePage } from '@/components/resource/resource-page'
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
-import { pageConfig, QUOTA_VIEWS } from './components/config'
+import { pageConfig, QUOTA_PERIODS, QUOTA_VIEWS } from './components/config'
 import { BookingDialog } from './components/booking-dialog'
 import { ImportDialog } from './components/import-dialog'
 import { PassengersDialog } from './components/passengers-dialog'
@@ -23,6 +24,12 @@ export function AgencyQuotas() {
   const [booking, setBooking] = useState<AgencyQuota | null>(null)
   const [importing, setImporting] = useState<AgencyQuota | null>(null)
   const [seating, setSeating] = useState<AgencyQuota | null>(null)
+  const routes = useQuery({
+    queryKey: ['agency-quota-routes'],
+    queryFn: agencyPortalService.quotaRoutes,
+    staleTime: 5 * 60_000,
+  })
+  const period = search.period?.[0] ?? 'week'
 
   return (
     <>
@@ -31,6 +38,39 @@ export function AgencyQuotas() {
         search={search}
         navigate={navigate as unknown as NavigateFn}
         onRowClick={setOpen}
+        filters={[
+          ...(pageConfig.filters ?? []),
+          {
+            columnId: 'route',
+            title: 'Route',
+            options: (routes.data ?? []).map((r) => ({
+              label: r.replace('-', ' → '),
+              value: r,
+            })),
+          },
+        ]}
+        toolbarExtra={
+          <Tabs
+            value={period}
+            onValueChange={(v) =>
+              navigate({
+                search: (prev) => ({
+                  ...prev,
+                  page: undefined,
+                  period: v === 'week' ? undefined : [v],
+                }),
+              })
+            }
+          >
+            <TabsList className='h-8'>
+              {QUOTA_PERIODS.map((p) => (
+                <TabsTrigger key={p.value} value={p.value} className='text-xs'>
+                  {p.label}
+                </TabsTrigger>
+              ))}
+            </TabsList>
+          </Tabs>
+        }
         // the airline made the agency inactive: its quotas can only be looked at
         rowClassName={(r) =>
           r.agency_active === false ? INACTIVE_ROW : undefined

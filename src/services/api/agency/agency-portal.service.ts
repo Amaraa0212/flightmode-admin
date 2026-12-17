@@ -543,11 +543,16 @@ export const agencyPortalService = {
       filename
     ),
 
-  /** status: '' (upcoming) | 'past' | 'cancelled' | 'changed'; sort: departure 'asc' | 'desc' */
+  /**
+   * status: '' (upcoming) | 'past' | 'cancelled' | 'changed'; sort: departure 'asc' | 'desc';
+   * period: 'week' (default) | 'month' | 'all'; route: 'UBN-OTK' (any of them)
+   */
   quotas: async (
     params: ListParams & {
       status?: string | string[]
       sort?: string | string[]
+      period?: string | string[]
+      route?: string[]
     } = {}
   ) => {
     // a faceted filter hands a list: the last one picked wins
@@ -559,6 +564,8 @@ export const agencyPortalService = {
     }>('/agency/allocations', {
       status: last(params.status),
       sort: last(params.sort),
+      period: last(params.period) ?? 'week',
+      route: params.route?.length ? params.route : undefined,
       search: String(params.query ?? '').trim() || undefined,
       page: params.current ?? 1,
       per_page: params.pageSize ?? 20,
@@ -566,6 +573,10 @@ export const agencyPortalService = {
     const items = res.data.map(toQuota)
     return ok({ total: res.meta?.total ?? items.length, items })
   },
+
+  /** Routes of the agency's quotas, for the route filter: ['UBN-OTK', 'OTK-UBN'] */
+  quotaRoutes: async () =>
+    (await client.get<ApiData<string[]>>('/agency/allocations/routes')).data,
 
   /** POST /agency/bookings — one PNR for the passengers, on the quota's flight (or on seats of a hold) */
   book: async (

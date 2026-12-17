@@ -86,7 +86,8 @@ export function ImportDialog({
 }) {
   const queryClient = useQueryClient()
   const [file, setFile] = useState<File | null>(null)
-  const [replace, setReplace] = useState(false)
+  // null until ticked: OT syncs by default (the report is the full list each time), others add
+  const [picked, setPicked] = useState<boolean | null>(null)
   const [errors, setErrors] = useState<string[]>([])
   // the file needs more seats than the quota has left (OT report)
   const [noRoom, setNoRoom] = useState<NoRoom | null>(null)
@@ -94,10 +95,11 @@ export function ImportDialog({
   const [returnQuota, setReturnQuota] = useState<number | null>(null)
   // the agency uploads Oyu Tolgoi's transport report as it comes
   const ot = !!quota?.import_ot
+  const replace = picked ?? ot
 
   const close = () => {
     setFile(null)
-    setReplace(false)
+    setPicked(null)
     setReturnQuota(null)
     setErrors([])
     setNoRoom(null)
@@ -164,6 +166,7 @@ export function ImportDialog({
               (SAP number for online check-in) and <b>Profile Personal Mobile</b>{' '}
               columns are read. Each worker gets their own PNR. Workers already on
               the quota (same SAP, or same name without SAP) are not added again. Any cabin with free seats is used.
+              Workers past the free seats go on the <b>waitlist (WL)</b>, in file order.
             </p>
           </div>
         ) : (
@@ -219,7 +222,7 @@ export function ImportDialog({
           <Checkbox
             className='mt-0.5'
             checked={replace}
-            onCheckedChange={(v) => setReplace(v === true)}
+            onCheckedChange={(v) => setPicked(v === true)}
           />
           {ot ? (
             <span>
