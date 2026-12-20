@@ -65,6 +65,12 @@ export const bookingService = {
   issue: (id: number) =>
     action(client.post<ApiData<ApiBooking>>(`/admin/bookings/${id}/issue`), toBooking),
 
+  /** Cancel one flight of a passenger (the return of a round trip); the other flights stay */
+  cancelSegment: async (segmentId: number, reason?: string) => {
+    const res = await client.delete<{ message: string } | null>(`/admin/segments/${segmentId}`, reason ? { reason } : undefined)
+    return ok(null, res?.message ?? 'Flight cancelled for the passenger.')
+  },
+
   /** Cancels every passenger of the booking (infants go with their adult) */
   cancel: async (id: number) => {
     const booking = (await client.get<ApiData<ApiBooking>>(`/admin/bookings/${id}`)).data

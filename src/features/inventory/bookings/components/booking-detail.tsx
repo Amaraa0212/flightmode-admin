@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { bookingService } from '@/services'
 import { Ban, Mail, Phone, Ticket } from 'lucide-react'
@@ -10,6 +11,8 @@ import {
   SEGMENT_STATUS,
 } from '@/constants/status'
 import { Button } from '@/components/ui/button'
+import { ConfirmDialog } from '@/components/confirm-dialog'
+import { useCan } from '@/stores/auth-store'
 import { Skeleton } from '@/components/ui/skeleton'
 import { InfoPill, StatusChip } from '@/components/status-chip'
 import { pageConfig } from './config'
@@ -32,6 +35,17 @@ export function BookingDetail({
     mutationFn: () => bookingService.issue(id),
     onSuccess: (res) => {
       toast.success(res.message)
+      queryClient.invalidateQueries({ queryKey: [pageConfig.queryKey] })
+    },
+    onError: (error: Error) => toast.error(error.message),
+  })
+  const can = useCan()
+  const [cancellingFlight, setCancellingFlight] = useState<{ pax: string; id: number; label: string } | null>(null)
+  const cancelFlight = useMutation({
+    mutationFn: (segmentId: number) => bookingService.cancelSegment(segmentId),
+    onSuccess: (res) => {
+      toast.success(res.message)
+      setCancellingFlight(null)
       queryClient.invalidateQueries({ queryKey: [pageConfig.queryKey] })
     },
     onError: (error: Error) => toast.error(error.message),
@@ -117,6 +131,23 @@ export function BookingDetail({
                   {formatMnt(s.total_amount)}
                 </span>
                 <StatusChip value={s.status} map={SEGMENT_STATUS} />
+                {can('bookings.delete') &&
+                  ['booked', 'waitlisted'].includes(s.status) &&
+                  p.segments.some((x) => x.id !== s.id && x.status !== 'cancelled') && (
+                    <button
+                      type='button'
+                      className='text-red-600 hover:underline dark:text-red-400'
+                      onClick={() =>
+                        setCancellingFlight({
+                          pax: `${p.last_name}/${p.first_name}`,
+                          id: s.id,
+                          label: `${s.flight_number} ${s.route}`,
+                        })
+                      }
+                    >
+                      Cancel this flight
+                    </button>
+                  )}
               </div>
             ))}
           </div>
@@ -150,6 +181,18 @@ export function BookingDetail({
               Issue tickets
             </Button>
           </div>
+        )}
+        {cancellingFlight && (
+          <ConfirmDialog
+            open
+            onOpenChange={(o) => !o && setCancellingFlight(null)}
+            title={`Cancel ${cancellingFlight.label} only?`}
+            desc={`${cancellingFlight.pax} — PNR ${booking.pnr}: this flight is cancelled and its seat goes back to the quota. The other flights (flown or not) stay. Nothing is refunded: a round-trip price is on the first flight.`}
+            confirmText='Cancel this flight'
+            destructive
+            isLoading={cancelFlight.isPending}
+            handleConfirm={() => cancelFlight.mutate(cancellingFlight.id)}
+          />
         )}
         {booking.status !== 'cancelled' && (
           <Button

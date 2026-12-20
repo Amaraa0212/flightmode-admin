@@ -1228,6 +1228,12 @@ export const agencyBookingService = {
     return ok(null, res.message)
   },
 
+  /** Cancel one flight of a passenger (the return of a round trip); the other flights stay */
+  cancelSegment: async (segmentId: number) => {
+    const res = await client.delete<{ message: string } | null>(`/agency/segments/${segmentId}`)
+    return ok(null, res?.message ?? 'Flight cancelled for the passenger.')
+  },
+
   cancelPassenger: async (passengerId: number) => {
     const res = await client.delete<{ message: string } | null>(
       `/agency/passengers/${passengerId}`

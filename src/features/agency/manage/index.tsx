@@ -130,6 +130,11 @@ function BookingDetail({ booking: b }: { booking: AgencyBooking }) {
   const queryClient = useQueryClient()
   const { email, download, optionsBar } = useEticket()
   const [cancelling, setCancelling] = useState<AgencyBookingPax | null>(null)
+  // one flight of a passenger (the return after the outbound was flown)
+  const [cancellingFlight, setCancellingFlight] = useState<{
+    pax: AgencyBookingPax
+    segment: AgencyBookingPax['segments'][number]
+  } | null>(null)
   const refresh = () => {
     queryClient.invalidateQueries({ queryKey: ['agency-bookings'] })
     queryClient.invalidateQueries({ queryKey: ['agency-accounts'] })
@@ -150,6 +155,16 @@ function BookingDetail({ booking: b }: { booking: AgencyBooking }) {
     onSuccess: (res) => {
       toast.success(res.message)
       setCancelling(null)
+      refresh()
+    },
+    onError: (error: Error) => toast.error(error.message),
+  })
+
+  const cancelFlight = useMutation({
+    mutationFn: (segmentId: number) => agencyBookingService.cancelSegment(segmentId),
+    onSuccess: (res) => {
+      toast.success(res.message)
+      setCancellingFlight(null)
       refresh()
     },
     onError: (error: Error) => toast.error(error.message),
@@ -240,7 +255,7 @@ function BookingDetail({ booking: b }: { booking: AgencyBooking }) {
                 </div>
               </div>
               {p.segments.map((s) => (
-                <div key={s.id} className='text-muted-foreground flex flex-wrap gap-x-4 font-mono text-xs'>
+                <div key={s.id} className='text-muted-foreground flex flex-wrap items-center gap-x-4 font-mono text-xs'>
                   <span className='text-foreground'>
                     {s.flight_number} {s.route.replace('-', '→')}
                   </span>
@@ -252,12 +267,34 @@ function BookingDetail({ booking: b }: { booking: AgencyBooking }) {
                   {s.seat_number && <span>Seat: {s.seat_number}</span>}
                   <span className='uppercase'>{s.status.replace('_', ' ')}</span>
                   <span className='ms-auto'>{formatMoney(s.total_amount, s.currency ?? '')}</span>
+                  {canCancelFlight(p, s) && (
+                    <button
+                      type='button'
+                      className='font-sans text-red-600 hover:underline dark:text-red-400'
+                      onClick={() => setCancellingFlight({ pax: p, segment: s })}
+                    >
+                      Cancel this flight
+                    </button>
+                  )}
                 </div>
               ))}
             </div>
           )
         })}
       </div>
+
+      {cancellingFlight && (
+        <ConfirmDialog
+          open
+          onOpenChange={(o) => !o && setCancellingFlight(null)}
+          title={`Cancel ${cancellingFlight.segment.flight_number} only?`}
+          desc={`${cancellingFlight.pax.name} — PNR ${b.pnr}: ${cancellingFlight.segment.flight_number} ${cancellingFlight.segment.route.replace('-', '→')} ${cancellingFlight.segment.departure_local?.slice(0, 16) ?? ''} is cancelled, the seat goes back to the quota. The other flights stay. Nothing is refunded: a round-trip price is on the first flight.`}
+          confirmText='Cancel this flight'
+          destructive
+          isLoading={cancelFlight.isPending}
+          handleConfirm={() => cancelFlight.mutate(cancellingFlight.segment.id)}
+        />
+      )}
 
       {cancelling && (
         <ConfirmDialog
@@ -273,6 +310,13 @@ function BookingDetail({ booking: b }: { booking: AgencyBooking }) {
       )}
     </StepCard>
   )
+}
+
+/** One flight of a round trip can go on its own: not checked in or flown, and another flight stays */
+function canCancelFlight(p: AgencyBookingPax, s: AgencyBookingPax['segments'][number]) {
+  const open = ['booked', 'waitlisted'].includes(s.status)
+  const others = p.segments.filter((x) => x.id !== s.id && x.status !== 'cancelled').length
+  return open && others > 0
 }
 
 function Info({ label, value, mono }: { label: string; value: string; mono?: boolean }) {
